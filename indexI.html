@@ -1,0 +1,3069 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IdroTech Pro — Assistente Tecnico per Idraulici & Termotecnici</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 per icone tecniche -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    (function configureTailwind() {
+      const cfg = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace']
+            },
+            colors: {
+              hydro: {
+                50: '#ecfeff',
+                100: '#cffafe',
+                400: '#22d3ee',
+                500: '#06b6d4',
+                600: '#0891b2',
+                900: '#164e63'
+              },
+              safety: {
+                orange: '#f97316',
+                amber: '#f59e0b',
+                red: '#ef4444'
+              }
+            }
+          }
+        }
+      };
+      if (typeof window !== 'undefined' && window.tailwind) {
+        window.tailwind.config = cfg;
+      } else {
+        window.addEventListener('load', function () {
+          if (window.tailwind) window.tailwind.config = cfg;
+        });
+      }
+    })();
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+
+    input, select, textarea { font-size: 16px !important; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printableQuoteArea, #printableQuoteArea * { visibility: visible; }
+      #printableQuoteArea {
+        position: fixed;
+        inset: 0;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col md:flex-row selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- TOAST NOTIFICATION SYSTEM -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- HEADER MOBILE -->
+  <header class="md:hidden sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 shadow-lg shadow-cyan-500/20">
+        <i class="fa-solid fa-faucet-drip text-lg"></i>
+      </div>
+      <div>
+        <span class="font-extrabold text-base tracking-tight text-white block leading-none">IdroTech <span class="text-cyan-400">Pro</span></span>
+        <span class="text-[11px] text-slate-400 font-mono">Assistente Impianti v3.0</span>
+      </div>
+    </div>
+    <button onclick="switchSection('schemi')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-400 flex items-center gap-1.5">
+      <i class="fa-solid fa-diagram-project"></i> Schemi
+    </button>
+  </header>
+
+  <!-- SIDEBAR DESKTOP -->
+  <aside class="hidden md:flex md:w-72 md:flex-col md:fixed md:inset-y-0 bg-slate-900 border-r border-slate-800 z-30">
+    <div class="p-6 border-b border-slate-800 flex items-center gap-3.5">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 shadow-lg shadow-cyan-500/25">
+        <i class="fa-solid fa-faucet-drip text-xl"></i>
+      </div>
+      <div>
+        <span class="font-extrabold text-lg tracking-tight text-white block leading-none">IdroTech <span class="text-cyan-400">Pro</span></span>
+        <p class="text-xs text-slate-400 font-medium">Strumenti da Cantiere v3.0</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+      <button onclick="switchSection('ai')" data-nav="ai" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left font-semibold transition-all bg-gradient-to-r from-cyan-500/20 to-blue-600/20 text-cyan-300 border border-cyan-500/40">
+        <i class="fa-solid fa-robot w-5 text-center text-lg text-cyan-400"></i>
+        <div class="flex-1 flex items-center justify-between">
+          <div>
+            <div class="text-sm font-bold">Assistente IdroTech AI</div>
+            <div class="text-[11px] text-slate-400 font-normal">Copilota foto, diagnosi &amp; azioni</div>
+          </div>
+          <span class="px-1.5 py-0.5 text-[9px] font-mono font-extrabold bg-cyan-500 text-slate-950 rounded">AI</span>
+        </div>
+      </button>
+
+      <button onclick="switchSection('diagnosi')" data-nav="diagnosi" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left font-semibold text-slate-300 hover:bg-slate-800/80 border border-transparent transition-all">
+        <i class="fa-solid fa-stethoscope w-5 text-center text-lg"></i>
+        <div>
+          <div class="text-sm">Diagnosi Guasti</div>
+          <div class="text-[11px] text-slate-400 font-normal">Troubleshooting guidato</div>
+        </div>
+      </button>
+
+      <button onclick="switchSection('errori')" data-nav="errori" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left font-semibold text-slate-300 hover:bg-slate-800/80 border border-transparent transition-all">
+        <i class="fa-solid fa-triangle-exclamation w-5 text-center text-lg text-safety-orange"></i>
+        <div>
+          <div class="text-sm">Codici Errore Caldaie</div>
+          <div class="text-[11px] text-slate-400 font-normal">8 marche &amp; controlli</div>
+        </div>
+      </button>
+
+      <button onclick="switchSection('calcolatori')" data-nav="calcolatori" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left font-semibold text-slate-300 hover:bg-slate-800/80 border border-transparent transition-all">
+        <i class="fa-solid fa-calculator w-5 text-center text-lg"></i>
+        <div>
+          <div class="text-sm">Calcolatori &amp; Gas</div>
+          <div class="text-[11px] text-slate-400 font-normal">UNI 7129, vasi, tubi, litri</div>
+        </div>
+      </button>
+
+      <button onclick="switchSection('livella')" data-nav="livella" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left font-semibold text-slate-300 hover:bg-slate-800/80 border border-transparent transition-all">
+        <i class="fa-solid fa-ruler-horizontal w-5 text-center text-lg"></i>
+        <div>
+          <div class="text-sm">Livella &amp; Utility Furgone</div>
+          <div class="text-[11px] text-slate-400 font-normal">Pendenze scarichi &amp; sigillanti</div>
+        </div>
+      </button>
+
+      <button onclick="switchSection('preventivi')" data-nav="preventivi" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left font-semibold text-slate-300 hover:bg-slate-800/80 border border-transparent transition-all">
+        <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-lg"></i>
+        <div>
+          <div class="text-sm">Preventivi &amp; Listino</div>
+          <div class="text-[11px] text-slate-400 font-normal">Ricambi, IVA 10/22%, PDF</div>
+        </div>
+      </button>
+
+      <button onclick="switchSection('schemi')" data-nav="schemi" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left font-semibold text-slate-300 hover:bg-slate-800/80 border border-transparent transition-all">
+        <i class="fa-solid fa-diagram-project w-5 text-center text-lg"></i>
+        <div>
+          <div class="text-sm">Schemi &amp; Tabelle</div>
+          <div class="text-[11px] text-slate-400 font-normal">Impianti SVG e filettature</div>
+        </div>
+      </button>
+
+      <button onclick="switchSection('registro')" data-nav="registro" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left font-semibold text-slate-300 hover:bg-slate-800/80 border border-transparent transition-all">
+        <i class="fa-solid fa-clipboard-check w-5 text-center text-lg"></i>
+        <div class="flex-1 flex items-center justify-between">
+          <div>
+            <div class="text-sm">Registro &amp; Scadenze</div>
+            <div class="text-[11px] text-slate-400 font-normal">Rapportini &amp; bollino blu</div>
+          </div>
+          <span id="sidebarBadgeCount" class="px-2 py-0.5 text-xs font-mono font-bold bg-slate-800 text-cyan-400 rounded-full border border-slate-700">0</span>
+        </div>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800">
+      <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-400 space-y-1.5">
+        <div class="flex items-center gap-2 text-safety-orange font-semibold">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Sicurezza Impianti</span>
+        </div>
+        <p class="leading-relaxed text-[11px]">Chiudere sempre valvola generale acqua/gas e togliere tensione 230V prima di aprire mantelli o collettori.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="flex-1 md:pl-72 pb-24 md:pb-10">
+    <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+      <!-- =================================================================== -->
+      <!-- SEZIONE 0: ASSISTENTE AI POTENTE & INTERATTIVO CON L'APP            -->
+      <!-- =================================================================== -->
+      <section id="sec-ai" class="app-section space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold mb-1">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Copilota Termotecnico Interattivo
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Assistente IdroTech AI</h1>
+            <p class="text-slate-400 text-sm mt-1">Chiedi diagnosi, carica foto di caldaie/impianti e lascia che l'AI compili calcolatori, preventivi e rapportini.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="clearAiChat()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-rotate-left"></i> Nuova Sessione
+            </button>
+          </div>
+        </div>
+
+        <!-- Prompt Rapidi da Cantiere -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="text-[11px] font-mono uppercase text-slate-400 font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt text-safety-orange"></i> Azioni Rapide con Interazione Diretta nell'App
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="sendQuickAiPrompt('Caldaia Vaillant errore F28 e pressione che sale a 3 bar: dimmi cosa controllare e precompila il rapportino di intervento.')"
+              class="px-3 py-1.5 rounded-xl bg-slate-950 hover:border-cyan-400 border border-slate-800 text-xs text-slate-200 transition text-left">
+              🔥 Vaillant F28 + Pressione 3 bar → Compila Rapportino
+            </button>
+            <button onclick="sendQuickAiPrompt('Devo collegare una caldaia a condensazione da 32 kW a Metano distante 18 metri con 8 curve: dimensiona il tubo gas UNI 7129 e apri il calcolatore gas con questi dati.')"
+              class="px-3 py-1.5 rounded-xl bg-slate-950 hover:border-cyan-400 border border-slate-800 text-xs text-slate-200 transition text-left">
+              📏 Calcolo Tubo Gas 32 kW 18m → Apri Calcolatore Gas
+            </button>
+            <button onclick="sendQuickAiPrompt('Prepara un preventivo per sostituzione vaso espansione caldaia 8L, valvola sicurezza 3 bar, valvola jolly e 2 ore di manodopera con IVA 10%, poi aprilo nel preventivatore.')"
+              class="px-3 py-1.5 rounded-xl bg-slate-950 hover:border-cyan-400 border border-slate-800 text-xs text-slate-200 transition text-left">
+              💶 Preventivo Vaso + Valvole → Apri Preventivatore
+            </button>
+            <button onclick="sendQuickAiPrompt('Impianto a radiatori con 220 litri d\'acqua e altezza statica 9 metri: calcola il vaso d\'espansione e imposta il calcolatore.')"
+              class="px-3 py-1.5 rounded-xl bg-slate-950 hover:border-cyan-400 border border-slate-800 text-xs text-slate-200 transition text-left">
+              ⭕ Vaso Espansione 220L / 9m → Imposta Calcolatore
+            </button>
+          </div>
+        </div>
+
+        <!-- Finestra Chat AI -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+          <div id="aiChatMessages" class="p-4 sm:p-6 space-y-4 max-h-[520px] overflow-y-auto">
+            <!-- Messaggio di benvenuto AI -->
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 shrink-0 mt-0.5">
+                <i class="fa-solid fa-robot text-sm"></i>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl rounded-tl-sm p-4 text-xs sm:text-sm text-slate-200 space-y-2 max-w-3xl">
+                <div class="font-bold text-cyan-400 flex items-center gap-2">
+                  <span>IdroTech AI — Copilota Termotecnico</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30">Connesso agli strumenti</span>
+                </div>
+                <p class="leading-relaxed">Ciao collega! Descrivimi un guasto, allega una <strong>foto del display caldaia, di un collettore o di un raccordo</strong>, oppure chiedimi di dimensionare un impianto:</p>
+                <ul class="list-disc pl-5 text-slate-300 space-y-1 text-xs">
+                  <li>Diagnosi guasti caldaie, pompe di calore, autoclavi, scarichi e radiante</li>
+                  <li>Dimensionamento tubazioni Gas (UNI 7129), vasi espansione, portate idriche e fabbisogno termico</li>
+                  <li><strong>Interazione diretta:</strong> posso aprire e precompilare automaticamente i calcolatori, il preventivatore, i codici errore o il registro interventi!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Anteprima Immagine Allegata -->
+          <div id="aiImagePreviewBar" class="hidden px-4 py-2.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img id="aiImagePreviewThumb" src="" alt="Anteprima foto guasto" class="w-12 h-12 rounded-lg object-cover border border-cyan-500/50" />
+              <div class="text-xs">
+                <div class="font-bold text-cyan-400">Foto allegata pronta per analisi AI</div>
+                <div id="aiImageFileName" class="text-slate-400 font-mono text-[11px]">immagine.jpg</div>
+              </div>
+            </div>
+            <button onclick="clearAiAttachedImage()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 text-xs font-bold">
+              <i class="fa-solid fa-xmark mr-1"></i> Rimuovi
+            </button>
+          </div>
+
+          <!-- Barra Input Chat -->
+          <form onsubmit="handleAiChatSubmit(event)" class="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 flex items-end gap-2">
+            <input type="file" id="aiPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handleAiPhotoSelect(event)" />
+            <button type="button" onclick="document.getElementById('aiPhotoInput').click()"
+              class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-400 shrink-0 transition" title="Scatta o allega foto guasto/targhetta">
+              <i class="fa-solid fa-camera text-base"></i>
+            </button>
+            <textarea id="aiUserPromptInput" rows="1" placeholder="Scrivi il problema, chiedi un calcolo o allega una foto..."
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); handleAiChatSubmit(event); }"
+              class="flex-1 px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none resize-none"></textarea>
+            <button type="submit" id="aiSendBtn"
+              class="px-4 sm:px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition">
+              <span>Invia</span>
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SEZIONE 1: DIAGNOSI GUASTI & RISOLUZIONE RAPIDA                     -->
+      <!-- =================================================================== -->
+      <section id="sec-diagnosi" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold mb-1">
+              <i class="fa-solid fa-stethoscope"></i> Troubleshooting Guidato
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Diagnosi Guasti &amp; Risoluzione Rapida</h1>
+            <p class="text-slate-400 text-sm mt-1">Seleziona l'impianto, individua il sintomo e segui la procedura operativa passo-passo.</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="faultSearchInput" oninput="renderFaultsList()" placeholder="Cerca sintomo o componente..."
+              class="w-full pl-9 pr-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Selettore Categoria Impianto -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button onclick="selectCategory('caldaia')" data-cat="caldaia" class="cat-btn p-3.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-fire-flame-curved"></i> Caldaia &amp; Termico
+          </button>
+          <button onclick="selectCategory('idrico')" data-cat="idrico" class="cat-btn p-3.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-faucet"></i> Idrico &amp; Autoclave
+          </button>
+          <button onclick="selectCategory('scarichi')" data-cat="scarichi" class="cat-btn p-3.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-toilet"></i> Scarichi &amp; Sanitari
+          </button>
+          <button onclick="selectCategory('radiante')" data-cat="radiante" class="cat-btn p-3.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-temperature-arrow-up"></i> Radiante &amp; Collettori
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Elenco Sintomi -->
+          <div id="faultsListContainer" class="lg:col-span-5 space-y-2.5"></div>
+          <!-- Dettaglio Procedura & Checklist -->
+          <div id="faultDetailContainer" class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SEZIONE 1B: DECODIFICATORE CODICI ERRORE CALDAIE MULTI-MARCA        -->
+      <!-- =================================================================== -->
+      <section id="sec-errori" class="app-section hidden space-y-6">
+        <div class="border-b border-slate-800 pb-5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-safety-orange font-bold mb-1">
+            <i class="fa-solid fa-triangle-exclamation"></i> Banca Dati Display Caldaie
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Decodificatore Codici Errore Caldaie</h1>
+          <p class="text-slate-400 text-sm mt-1">Seleziona la marca e inserisci il codice apparso sul display per individuare subito il componente guasto.</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Marca Caldaia</label>
+              <select id="errorBrandSelect" onchange="filterBoilerErrors()" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white font-bold text-sm focus:border-cyan-400 focus:outline-none">
+                <option value="ALL">Tutte le Marche (8 Produttori)</option>
+                <option value="Ariston">Ariston</option>
+                <option value="Baxi">Baxi</option>
+                <option value="Vaillant">Vaillant</option>
+                <option value="Immergas">Immergas</option>
+                <option value="Beretta">Beretta</option>
+                <option value="Ferroli">Ferroli</option>
+                <option value="Riello">Riello</option>
+                <option value="Junkers/Bosch">Junkers / Bosch</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Codice Display o Sintomo</label>
+              <input type="text" id="errorCodeInput" oninput="filterBoilerErrors()" placeholder="Es. E01, F28, 501, EA, pressione..."
+                class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white font-bold text-sm focus:border-cyan-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button onclick="setBrandFilter('ALL')" class="brand-pill px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">Tutte</button>
+            <button onclick="setBrandFilter('Ariston')" class="brand-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-600">Ariston</button>
+            <button onclick="setBrandFilter('Baxi')" class="brand-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-600">Baxi</button>
+            <button onclick="setBrandFilter('Vaillant')" class="brand-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-600">Vaillant</button>
+            <button onclick="setBrandFilter('Beretta')" class="brand-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-600">Beretta</button>
+            <button onclick="setBrandFilter('Ferroli')" class="brand-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-600">Ferroli</button>
+            <button onclick="setBrandFilter('Riello')" class="brand-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-600">Riello</button>
+            <button onclick="setBrandFilter('Immergas')" class="brand-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-600">Immergas</button>
+            <button onclick="setBrandFilter('Junkers/Bosch')" class="brand-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-600">Junkers/Bosch</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono uppercase text-slate-400 font-bold">Codici Errore Individuati</span>
+          <span id="boilerErrorsCount" class="text-xs font-mono text-cyan-400">0 codici</span>
+        </div>
+
+        <div id="boilerErrorsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SEZIONE 2: CALCOLATORI TECNICI DA CANTIERE                          -->
+      <!-- =================================================================== -->
+      <section id="sec-calcolatori" class="app-section hidden space-y-6">
+        <div class="border-b border-slate-800 pb-5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold mb-1">
+            <i class="fa-solid fa-square-root-variable"></i> Formule UNI &amp; Termotecnica
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Calcolatori Tecnici &amp; Gas UNI 7129</h1>
+          <p class="text-slate-400 text-sm mt-1">Dimensionamento rapido senza tabelle cartacee: gas, vasi, tubazioni, volumi e conversioni.</p>
+        </div>
+
+        <!-- Sub-tabs Calcolatori -->
+        <div class="flex overflow-x-auto gap-2 pb-1">
+          <button onclick="switchCalcTab('gas')" data-calctab="gas" class="calc-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20 transition">
+            <i class="fa-solid fa-fire-flame-simple mr-1.5"></i> Impianto Gas (UNI 7129)
+          </button>
+          <button onclick="switchCalcTab('vaso')" data-calctab="vaso" class="calc-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-600 transition">
+            <i class="fa-solid fa-circle-dot mr-1.5"></i> Vaso d'Espansione
+          </button>
+          <button onclick="switchCalcTab('tubazioni')" data-calctab="tubazioni" class="calc-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-600 transition">
+            <i class="fa-solid fa-pipe-section mr-1.5"></i> Tubazioni &amp; Portata
+          </button>
+          <button onclick="switchCalcTab('volumi')" data-calctab="volumi" class="calc-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-600 transition">
+            <i class="fa-solid fa-fill-drip mr-1.5"></i> Litri Tubi &amp; Serbatoi
+          </button>
+          <button onclick="switchCalcTab('termico')" data-calctab="termico" class="calc-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-600 transition">
+            <i class="fa-solid fa-temperature-three-quarters mr-1.5"></i> Fabbisogno Termico
+          </button>
+          <button onclick="switchCalcTab('unita')" data-calctab="unita" class="calc-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-600 transition">
+            <i class="fa-solid fa-right-left mr-1.5"></i> Conversione Unità
+          </button>
+        </div>
+
+        <!-- 2.0 CALCOLATORE IMPIANTO GAS UNI 7129 -->
+        <div id="calc-gas" class="calc-panel bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-white">Dimensionamento Tubazione Gas &amp; Perdita di Carico (UNI 7129)</h2>
+              <p class="text-xs text-slate-400">Verifica caduta di pressione dinamica (ΔP max: ≤ 1.0 mbar Metano G20 | ≤ 2.0 mbar GPL G30/G31)</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-orange-500/15 text-safety-orange border border-orange-500/30 font-mono text-xs font-bold">UNI 7129-1</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Tipo di Gas Combustibile</label>
+                  <select id="gasType" onchange="calcGasPipe()" class="w-full px-3.5 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white font-bold text-sm focus:border-cyan-400 focus:outline-none">
+                    <option value="G20" selected>Metano (G20) — ΔP ≤ 1.0 mbar</option>
+                    <option value="G31">GPL Propano (G31) — ΔP ≤ 2.0 mbar</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Potenza Apparecchio (kW)</label>
+                  <input type="number" id="gasPowerKw" value="28" min="3" max="300" step="1" oninput="calcGasPipe()"
+                    class="w-full px-3.5 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white font-bold focus:border-cyan-400 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Lunghezza Geometrica (m)</label>
+                  <input type="number" id="gasLengthM" value="14" min="1" max="200" step="1" oninput="calcGasPipe()"
+                    class="w-full px-3.5 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white font-bold focus:border-cyan-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">N° Curve 90° / Raccordi</label>
+                  <input type="number" id="gasFittings" value="6" min="0" max="50" step="1" oninput="calcGasPipe()"
+                    class="w-full px-3.5 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white font-bold focus:border-cyan-400 focus:outline-none" />
+                  <span class="text-[11px] text-slate-500">+0.5 m eq. per curva/valvola</span>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+                <span>Lunghezza Equivalente Totale (L_eq):</span>
+                <strong id="resGasLeq" class="font-mono text-cyan-400 text-sm">17.0 m</strong>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-slate-950 border-2 border-cyan-500/40 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono uppercase text-cyan-400 font-bold">Diametri Minimi Conformi UNI 7129</span>
+                  <span id="resGasFlow" class="text-xs font-mono text-slate-300 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">Portata: 2.96 m³/h</span>
+                </div>
+
+                <div class="space-y-2.5">
+                  <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                    <div>
+                      <div class="font-bold text-white text-sm">Rame (EN 1057)</div>
+                      <div id="resGasRameDp" class="text-[11px] font-mono text-emerald-400">ΔP stimata: 0.42 mbar (OK)</div>
+                    </div>
+                    <span id="resGasRameDiam" class="font-mono font-extrabold text-cyan-400 text-base">Ø 22x1 mm</span>
+                  </div>
+
+                  <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                    <div>
+                      <div class="font-bold text-white text-sm">Multistrato Gas (UNI/TS 11344)</div>
+                      <div id="resGasMultiDp" class="text-[11px] font-mono text-emerald-400">ΔP stimata: 0.51 mbar (OK)</div>
+                    </div>
+                    <span id="resGasMultiDiam" class="font-mono font-extrabold text-cyan-400 text-base">Ø 26x3 mm</span>
+                  </div>
+
+                  <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                    <div>
+                      <div class="font-bold text-white text-sm">Acciaio Zincato / Inox (EN 10255)</div>
+                      <div id="resGasAcciaioDp" class="text-[11px] font-mono text-emerald-400">ΔP stimata: 0.38 mbar (OK)</div>
+                    </div>
+                    <span id="resGasAcciaioDiam" class="font-mono font-extrabold text-cyan-400 text-base">3/4" (DN20)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-orange-950/30 border border-orange-500/30 text-[11px] text-orange-200 flex gap-2 items-start">
+                <i class="fa-solid fa-shield-halved text-safety-orange mt-0.5"></i>
+                <p>Eseguire sempre prova di tenuta impianto interno con manometro ad U o digitale prima della messa in servizio (UNI 7129-1).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.1 CALCOLATORE VASO D'ESPANSIONE -->
+        <div id="calc-vaso" class="calc-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-white">Dimensionamento Vaso d'Espansione &amp; Precarica</h2>
+              <p class="text-xs text-slate-400">Calcolo conforme a Raccolta R / EN 12828 per circuiti chiusi di riscaldamento e ACS</p>
+            </div>
+            <div class="flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+              <button onclick="setVasoMode('riscaldamento')" id="btnVasoRisc" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">Riscaldamento</button>
+              <button onclick="setVasoMode('acs')" id="btnVasoAcs" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400">Sanitario (ACS)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Contenuto Acqua Impianto / Bollitore (Litri)</label>
+                  <input type="number" id="vasoLitri" value="150" min="5" max="10000" oninput="calcVaso()"
+                    class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white font-bold focus:border-cyan-400 focus:outline-none" />
+                  <span class="text-[11px] text-slate-500">Stima: ~10-12 L/kW radiatori | ~15-20 L/kW pavimento</span>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Altezza Statica Impianto (m)</label>
+                  <input type="number" id="vasoAltezza" value="7" min="1" max="60" step="0.5" oninput="calcVaso()"
+                    class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white font-bold focus:border-cyan-400 focus:outline-none" />
+                  <span class="text-[11px] text-slate-500">Dislivello tra vaso e punto più alto (10m = 1 bar)</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Temperatura Max Esercizio (°C)</label>
+                  <select id="vasoTemp" onchange="calcVaso()" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white font-bold focus:border-cyan-400 focus:outline-none">
+                    <option value="0.0095">45°C (Impianto a Pavimento — n=0.95%)</option>
+                    <option value="0.0170">60°C (Bollitore ACS / PdC — n=1.70%)</option>
+                    <option value="0.0290" selected>80°C (Caldaia Radiatori — n=2.90%)</option>
+                    <option value="0.0355">90°C (Alta Temperatura — n=3.55%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Taratura Valvola Sicurezza (bar)</label>
+                  <select id="vasoPmax" onchange="calcVaso()" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white font-bold focus:border-cyan-400 focus:outline-none">
+                    <option value="2.5">2.5 bar (Caldaia murale standard)</option>
+                    <option value="3.0" selected>3.0 bar (Impianto riscaldamento)</option>
+                    <option value="6.0">6.0 bar (Accumulo Sanitario ACS)</option>
+                    <option value="8.0">8.0 bar (Sanitario alta pressione)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-slate-950 border-2 border-cyan-500/40 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <span class="text-xs font-mono uppercase text-cyan-400 font-bold">Risultato Dimensionamento</span>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
+                    <div class="text-xs text-slate-400">Volume Minimo</div>
+                    <div id="resVasoMin" class="text-2xl font-mono font-extrabold text-white mt-0.5">11.4 L</div>
+                  </div>
+                  <div class="bg-cyan-500/15 p-3.5 rounded-xl border border-cyan-500/40">
+                    <div class="text-xs text-cyan-300 font-semibold">Taglia Commerciale</div>
+                    <div id="resVasoComm" class="text-2xl font-mono font-extrabold text-cyan-400 mt-0.5">12 L</div>
+                  </div>
+                </div>
+                <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs text-slate-400">Precarica Azoto/Aria (a vaso vuoto)</div>
+                    <div class="text-[11px] text-slate-500">P_init = (H/10) + 0.3 bar</div>
+                  </div>
+                  <div id="resVasoPrecarica" class="text-xl font-mono font-extrabold text-safety-orange">1.0 bar</div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200 flex gap-2 items-start">
+                <i class="fa-solid fa-circle-info text-safety-amber mt-0.5"></i>
+                <p>Caricare l'impianto a freddo a <strong>+0.2 / +0.3 bar</strong> sopra la pressione di precarica del vaso.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.2 CALCOLATORE DIAMETRO TUBAZIONI & PORTATA -->
+        <div id="calc-tubazioni" class="calc-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="border-b border-slate-800 pb-4">
+            <h2 class="text-lg font-bold text-white">Dimensionamento Adduzione Idrica (Metodo Unità di Carico UNI 9182)</h2>
+            <p class="text-xs text-slate-400">Imposta il numero di apparecchi serviti dalla tratta per ottenere portata di punta e diametro tubo</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="utenzeCountersGrid"></div>
+              <div class="flex justify-end pt-1">
+                <button onclick="resetUtenze()" class="text-xs text-slate-400 hover:text-cyan-400 underline font-medium">Azzera contatori utenze</button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-slate-950 border-2 border-cyan-500/40 rounded-2xl p-5 space-y-4">
+              <span class="text-xs font-mono uppercase text-cyan-400 font-bold">Portata &amp; Diametri Consigliati</span>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                  <div class="text-xs text-slate-400">Totale Unità Carico</div>
+                  <div id="resUcTot" class="text-xl font-mono font-extrabold text-white">9.0 UC</div>
+                </div>
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                  <div class="text-xs text-slate-400">Portata Contemporanea</div>
+                  <div id="resPortata" class="text-xl font-mono font-extrabold text-cyan-400">0.42 l/s</div>
+                  <div id="resPortataMin" class="text-[11px] font-mono text-slate-400">25.2 l/min</div>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-300">Multistrato (PE-Xb/Al/PE-Xb)</span>
+                  <span id="resDiamMulti" class="font-mono font-extrabold text-cyan-400 text-base">Ø 20x2 mm</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-300">Rame (EN 1057)</span>
+                  <span id="resDiamRame" class="font-mono font-extrabold text-white text-base">Ø 18x1 mm</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-300">PPR / Polipropilene (PN20)</span>
+                  <span id="resDiamPpr" class="font-mono font-extrabold text-white text-base">Ø 25x4.2 mm</span>
+                </div>
+              </div>
+
+              <div class="text-xs text-slate-400 flex items-center justify-between border-t border-slate-800 pt-3">
+                <span>Velocità stimata fluido:</span>
+                <span id="resVelocita" class="font-mono font-bold text-emerald-400">1.35 m/s (Ottimale &lt; 2.0 m/s)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.2B CALCOLATORE LITRI & PESO TUBAZIONI / SERBATOI -->
+        <div id="calc-volumi" class="calc-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="border-b border-slate-800 pb-4">
+            <h2 class="text-lg font-bold text-white">Calcolatore Litri &amp; Peso Acqua (Tubazioni &amp; Serbatoi)</h2>
+            <p class="text-xs text-slate-400">Utile per dosaggio antigelo/inibitori, calcolo vaso d'espansione e peso su solai</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center gap-2 text-cyan-400 font-bold text-sm uppercase font-mono">
+                <i class="fa-solid fa-grip-lines"></i> Contenuto Tratta Tubazione
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-1">Diametro Interno (mm)</label>
+                  <select id="volPipeDiam" onchange="calcWaterVolumes()" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white text-sm font-bold focus:border-cyan-400 focus:outline-none">
+                    <option value="12">12 mm (Multistrato 16x2)</option>
+                    <option value="16" selected>16 mm (Multistrato 20x2)</option>
+                    <option value="20">20 mm (Multistrato 26x3)</option>
+                    <option value="26">26 mm (Multistrato 32x3)</option>
+                    <option value="33">33 mm (Multistrato 40x3.5)</option>
+                    <option value="42">42 mm (Multistrato 50x4)</option>
+                    <option value="52">52 mm (Acciaio 2")</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-1">Lunghezza Tubo (m)</label>
+                  <input type="number" id="volPipeLen" value="80" min="1" max="5000" oninput="calcWaterVolumes()"
+                    class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white text-sm font-bold focus:border-cyan-400 focus:outline-none" />
+                </div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-slate-400">Volume Acqua Contenuto</div>
+                  <div id="resPipeLitri" class="text-2xl font-mono font-extrabold text-cyan-400">16.08 Litri</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-slate-400">Antigelo (30%)</div>
+                  <div id="resPipeAntigelo" class="text-base font-mono font-bold text-safety-orange">4.8 L</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center gap-2 text-safety-orange font-bold text-sm uppercase font-mono">
+                <i class="fa-solid fa-database"></i> Serbatoio Cilindrico / Puffer
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-1">Diametro Interno (cm)</label>
+                  <input type="number" id="volTankDiam" value="80" min="10" max="500" oninput="calcWaterVolumes()"
+                    class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white text-sm font-bold focus:border-cyan-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-1">Altezza / Lunghezza (cm)</label>
+                  <input type="number" id="volTankHeight" value="150" min="10" max="1000" oninput="calcWaterVolumes()"
+                    class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white text-sm font-bold focus:border-cyan-400 focus:outline-none" />
+                </div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-slate-400">Capacità Totale</div>
+                  <div id="resTankLitri" class="text-2xl font-mono font-extrabold text-white">754 Litri</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-slate-400">Peso Solo Acqua</div>
+                  <div id="resTankPeso" class="text-base font-mono font-bold text-cyan-400">754 kg</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.3 FABBISOGNO TERMICO -->
+        <div id="calc-termico" class="calc-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="border-b border-slate-800 pb-4">
+            <h2 class="text-lg font-bold text-white">Stima Fabbisogno Termico Locale, Radiatori &amp; Passo Radiante</h2>
+            <p class="text-xs text-slate-400">Calcolo rapido a volume per dimensionamento corpi scaldanti e metri di serpentina</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Superficie Stanza (m²)</label>
+                  <input type="number" id="termMq" value="20" min="2" max="500" oninput="calcTermico()"
+                    class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white font-bold focus:border-cyan-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Altezza Soffitto (m)</label>
+                  <input type="number" id="termAlt" value="2.7" min="2" max="6" step="0.1" oninput="calcTermico()"
+                    class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white font-bold focus:border-cyan-400 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Isolamento &amp; Zona Climatica</label>
+                  <select id="termCoeff" onchange="calcTermico()" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm font-semibold focus:border-cyan-400 focus:outline-none">
+                    <option value="25">Classe A / Cappotto Termico (25 W/m³)</option>
+                    <option value="35" selected>Edificio Isolato / Doppi Vetri (35 W/m³)</option>
+                    <option value="45">Edificio Anni '80 / Isolamento Medio (45 W/m³)</option>
+                    <option value="55">Edificio Non Isolato / Zona Fredda (55 W/m³)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Resa Singolo Elemento Radiatore (W)</label>
+                  <select id="termElemResa" onchange="calcTermico()" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm font-semibold focus:border-cyan-400 focus:outline-none">
+                    <option value="110">Alluminio H600 — ΔT50 (110 W/el)</option>
+                    <option value="135" selected>Alluminio H700 — ΔT50 (135 W/el)</option>
+                    <option value="160">Alluminio H800 — ΔT50 (160 W/el)</option>
+                    <option value="85">Bassa Temp. PdC H700 — ΔT30 (85 W/el)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-slate-950 border-2 border-cyan-500/40 rounded-2xl p-5 space-y-3.5">
+              <span class="text-xs font-mono uppercase text-cyan-400 font-bold">Fabbisogno Calcolato</span>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
+                  <div class="text-xs text-slate-400">Potenza Richiesta</div>
+                  <div id="resTermWatt" class="text-2xl font-mono font-extrabold text-white">1.890 W</div>
+                  <div id="resTermKcal" class="text-xs font-mono text-slate-400">1.625 kcal/h</div>
+                </div>
+                <div class="bg-cyan-500/15 p-3.5 rounded-xl border border-cyan-500/40">
+                  <div class="text-xs text-cyan-300 font-semibold">Elementi Radiatore</div>
+                  <div id="resTermElementi" class="text-2xl font-mono font-extrabold text-cyan-400">14 elem.</div>
+                  <div class="text-[11px] text-slate-400">Arrotondato per eccesso</div>
+                </div>
+              </div>
+              <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-white">Impianto a Pavimento (Passo 10 cm)</div>
+                  <div class="text-[11px] text-slate-400">Tubazione Ø16/17 mm (~9.5 m/m²)</div>
+                </div>
+                <div id="resTermTuboPav" class="font-mono font-extrabold text-safety-orange text-lg">~190 m</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.4 CONVERSIONE UNITA -->
+        <div id="calc-unita" class="calc-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="border-b border-slate-800 pb-4">
+            <h2 class="text-lg font-bold text-white">Convertitore Istantaneo Pressione &amp; Potenza</h2>
+            <p class="text-xs text-slate-400">Digita in qualsiasi campo per aggiornare automaticamente tutte le unità equivalenti</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center gap-2 text-cyan-400 font-bold text-sm uppercase font-mono">
+                <i class="fa-solid fa-gauge-high"></i> Pressione &amp; Prevalenza Pompe
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Bar</label>
+                  <input type="number" id="convBar" value="1.5" step="0.1" oninput="convertPressure('bar')"
+                    class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono font-bold text-white focus:border-cyan-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">m.c.a. (Metri Colonna Acqua)</label>
+                  <input type="number" id="convMca" value="15.3" step="0.5" oninput="convertPressure('mca')"
+                    class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono font-bold text-cyan-400 focus:border-cyan-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">PSI</label>
+                  <input type="number" id="convPsi" value="21.8" step="1" oninput="convertPressure('psi')"
+                    class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono font-bold text-white focus:border-cyan-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">kPa (Kilopascal)</label>
+                  <input type="number" id="convKpa" value="150" step="10" oninput="convertPressure('kpa')"
+                    class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono font-bold text-white focus:border-cyan-400 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center gap-2 text-safety-orange font-bold text-sm uppercase font-mono">
+                <i class="fa-solid fa-fire"></i> Potenza Termica &amp; Frigorifera
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Kilowatt (kW)</label>
+                  <input type="number" id="convKw" value="24" step="1" oninput="convertPower('kw')"
+                    class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono font-bold text-white focus:border-cyan-400 focus:outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">kcal/h</label>
+                    <input type="number" id="convKcal" value="20640" step="500" oninput="convertPower('kcal')"
+                      class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono font-bold text-safety-orange focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">BTU/h (Clima)</label>
+                    <input type="number" id="convBtu" value="81891" step="1000" oninput="convertPower('btu')"
+                      class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl font-mono font-bold text-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SEZIONE 2B: LIVELLA DIGITALE SCARICHI & GUIDA SIGILLANTI            -->
+      <!-- =================================================================== -->
+      <section id="sec-livella" class="app-section hidden space-y-6">
+        <div class="border-b border-slate-800 pb-5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold mb-1">
+            <i class="fa-solid fa-toolbox"></i> Utility Furgone &amp; Posa in Opera
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Livella Pendenze Scarichi &amp; Guida Sigillanti</h1>
+          <p class="text-slate-400 text-sm mt-1">Misura in tempo reale la pendenza dei tubi di scarico (range ottimale 1% – 2%) e consulta i sigillanti.</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-ruler-horizontal text-cyan-400"></i> Inclinometro Digitale per Tubi di Scarico
+              </h2>
+              <p class="text-xs text-slate-400">Appoggia il lato lungo dello smartphone sul tubo PP/PVC per verificare la pendenza</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="enableLevelSensors()" id="btnEnableSensor" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-compass"></i> Attiva Sensore Telefono
+              </button>
+              <button onclick="calibrateLevelZero()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs transition">
+                <i class="fa-solid fa-crosshairs mr-1"></i> Tara Zero
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 bg-slate-950 border-2 border-slate-800 rounded-2xl p-5 space-y-5">
+              <div class="relative h-14 bg-slate-900 rounded-2xl border border-slate-700 overflow-hidden flex items-center justify-center">
+                <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-24 bg-emerald-500/15 border-x border-emerald-500/40 flex items-center justify-center">
+                  <span class="text-[9px] font-mono text-emerald-400 uppercase font-bold mt-8">1% - 2% OK</span>
+                </div>
+                <div id="levelBubble" class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 shadow-lg shadow-cyan-500/40 border-2 border-white/60 transition-transform duration-75"></div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
+                  <div class="text-[11px] text-slate-400 uppercase font-bold">Pendenza %</div>
+                  <div id="levelPercentVal" class="text-2xl sm:text-3xl font-mono font-extrabold text-emerald-400 mt-1">1.5%</div>
+                </div>
+                <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
+                  <div class="text-[11px] text-slate-400 uppercase font-bold">Dislivello / m</div>
+                  <div id="levelCmVal" class="text-2xl sm:text-3xl font-mono font-extrabold text-white mt-1">1.5 cm/m</div>
+                </div>
+                <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
+                  <div class="text-[11px] text-slate-400 uppercase font-bold">Angolo</div>
+                  <div id="levelDegVal" class="text-2xl sm:text-3xl font-mono font-extrabold text-cyan-400 mt-1">0.86°</div>
+                </div>
+              </div>
+
+              <div id="levelStatusBanner" class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs font-semibold text-emerald-300">
+                <i class="fa-solid fa-circle-check mr-1.5"></i> Pendenza ottimale (1.0% - 2.0%): deflusso regolare senza svuotamento sifoni.
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase text-slate-300">Simulazione / Regolazione Manuale</label>
+                  <span class="text-[11px] font-mono text-slate-400">-5% → +5%</span>
+                </div>
+                <input type="range" id="levelManualSlider" min="-5" max="5" step="0.1" value="1.5" oninput="updateLevelFromSlider(this.value)"
+                  class="w-full accent-cyan-500 cursor-pointer" />
+                <p class="text-[11px] text-slate-500">Usa lo slider se sei su PC o se il browser non autorizza il giroscopio.</p>
+              </div>
+
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+                <label class="block text-xs font-bold uppercase text-slate-300">Calcolo Dislivello su Tratta (m)</label>
+                <div class="flex items-center gap-3">
+                  <input type="number" id="levelPipeLength" value="4.5" min="0.5" max="100" step="0.5" oninput="recalcLevelDrop()"
+                    class="w-28 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white font-bold text-sm focus:border-cyan-400 focus:outline-none" />
+                  <div class="text-xs text-slate-300">
+                    Dislivello totale: <strong id="levelTotalDrop" class="font-mono text-cyan-400 text-base">6.8 cm</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GUIDA SIGILLANTI -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-fill text-safety-orange"></i> Guida Rapida Sigillanti &amp; Giunzioni Filettate
+              </h2>
+              <p class="text-xs text-slate-400">Scelta corretta in base a fluido, pressione, temperatura e diametro raccordo</p>
+            </div>
+            <span class="text-xs font-mono text-cyan-400">EN 751-1 / 751-2 / 751-3</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 font-mono text-xs">
+                  <th class="py-3 px-3">Sigillante</th>
+                  <th class="py-3 px-3">Fluidi Idonei</th>
+                  <th class="py-3 px-3">Temp. Max</th>
+                  <th class="py-3 px-3">Note Operative &amp; Limiti</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80">
+                <tr>
+                  <td class="py-3 px-3 font-bold text-white">Canapa + Pasta Verde</td>
+                  <td class="py-3 px-3 text-cyan-400 font-semibold">Acqua potabile, Riscaldamento</td>
+                  <td class="py-3 px-3 font-mono">130°C</td>
+                  <td class="py-3 px-3 text-slate-300 text-xs">Ottima su grandi diametri (1" - 4") e permette micro-aggiustamenti. <strong class="text-red-400">Vietata su Gas (UNI 7129)</strong> e solare glicole &gt;130°C.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-bold text-white">Filo Sigillante (Loctite 55)</td>
+                  <td class="py-3 px-3 text-emerald-400 font-semibold">Acqua potabile, Gas (EN 751-2), Riscald.</td>
+                  <td class="py-3 px-3 font-mono">130°C</td>
+                  <td class="py-3 px-3 text-slate-300 text-xs">Pronto all'uso, consente ritorno indietro fino a 45° senza perdere tenuta. Ideale fino a 2" su ottone/acciaio.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-bold text-white">Nastro PTFE (Teflon Alta Densità)</td>
+                  <td class="py-3 px-3 text-cyan-400 font-semibold">Acqua, Gas (spessore ≥ 0.2mm EN 751-3)</td>
+                  <td class="py-3 px-3 font-mono">260°C</td>
+                  <td class="py-3 px-3 text-slate-300 text-xs">Ideale su piccoli diametri (3/8" - 3/4") e raccordi cromati/inox. <strong class="text-amber-300">Non svitare mai</strong> dopo il serraggio.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-bold text-white">Sigillante Anaerobico (Frenafiletti)</td>
+                  <td class="py-3 px-3 text-safety-orange font-semibold">Gas, Solare Termico, Riscald., Potabile</td>
+                  <td class="py-3 px-3 font-mono">150-180°C</td>
+                  <td class="py-3 px-3 text-slate-300 text-xs">Indurisce in assenza d'aria tra filetti metallici puliti e sgrassati. Ottimo per collettori solari ad alta temperatura.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SEZIONE 2C: PREVENTIVI RAPIDI & LISTINO RICAMBI PERSONALE           -->
+      <!-- =================================================================== -->
+      <section id="sec-preventivi" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold mb-1">
+              <i class="fa-solid fa-euro-sign"></i> Amministrazione Rapida Cantiere
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Preventivatore &amp; Listino Ricambi</h1>
+            <p class="text-slate-400 text-sm mt-1">Seleziona i ricambi dal tuo listino personale, calcola IVA 10% o 22% e invia su WhatsApp o PDF.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyQuoteWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+              <i class="fa-brands fa-whatsapp text-sm"></i> Copia per WhatsApp
+            </button>
+            <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-file-pdf text-red-400"></i> Stampa / PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h2 class="font-bold text-white text-base"><i class="fa-solid fa-tags text-cyan-400 mr-1.5"></i> Il Tuo Listino Ricambi</h2>
+              <span class="text-[11px] font-mono text-slate-400">Clicca + per inserire</span>
+            </div>
+
+            <div class="grid grid-cols-12 gap-2">
+              <input type="text" id="newCatalogName" placeholder="Nuovo ricambio / voce..."
+                class="col-span-7 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:border-cyan-400 focus:outline-none" />
+              <input type="number" id="newCatalogPrice" placeholder="€" step="0.5"
+                class="col-span-3 px-2.5 py-2 bg-slate-950 border border-slate-700 rounded-xl font-mono text-xs text-white text-right focus:border-cyan-400 focus:outline-none" />
+              <button onclick="addCatalogItem()" class="col-span-2 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">
+                Salva
+              </button>
+            </div>
+
+            <div id="catalogListContainer" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div id="printableQuoteArea" class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <h2 class="font-bold text-white text-lg">Preventivo Intervento Idraulico</h2>
+                <span class="text-xs font-mono text-slate-400">Data: <span id="quoteDateLabel"></span></span>
+              </div>
+              <button onclick="clearQuoteItems()" class="text-xs text-slate-400 hover:text-red-400 underline">Svuota preventivo</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-400 mb-1">Intestatario / Cliente</label>
+                <input type="text" id="quoteClientName" placeholder="Es. Sig. Bianchi Luca — Via Roma 10"
+                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-400 mb-1">Aliquota IVA Applicata</label>
+                <select id="quoteVatRate" onchange="renderQuoteTable()"
+                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm font-bold text-white focus:border-cyan-400 focus:outline-none">
+                  <option value="10" selected>IVA 10% (Manutenzione Ordinaria/Straord.)</option>
+                  <option value="22">IVA 22% (Aliquota Ordinaria / Fornitura)</option>
+                  <option value="0">Esente / Reverse Charge (0%)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-slate-400">Voci &amp; Ricambi in Preventivo</span>
+                <button onclick="addQuoteCustomRow()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 text-xs font-bold">
+                  + Riga Libera
+                </button>
+              </div>
+              <div id="quoteItemsContainer" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2 font-mono">
+              <div class="flex justify-between text-xs text-slate-400">
+                <span>Totale Imponibile:</span>
+                <span id="quoteSubtotal" class="text-white font-bold">€ 0,00</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-400">
+                <span id="quoteVatLabel">IVA (10%):</span>
+                <span id="quoteVatAmount" class="text-slate-200">€ 0,00</span>
+              </div>
+              <div class="flex justify-between text-lg font-extrabold text-cyan-400 border-t border-slate-800 pt-2">
+                <span>TOTALE PREVENTIVO:</span>
+                <span id="quoteGrandTotal">€ 0,00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SEZIONE 3: SCHEMI & RIFERIMENTI RAPIDI IMPIANTI                     -->
+      <!-- =================================================================== -->
+      <section id="sec-schemi" class="app-section hidden space-y-6">
+        <div class="border-b border-slate-800 pb-5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold mb-1">
+            <i class="fa-solid fa-compass-drafting"></i> Schemi &amp; Filettature
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Schemi Idraulici &amp; Tabelle Standard</h1>
+          <p class="text-slate-400 text-sm mt-1">Riferimenti visivi per collegamenti in centrale termica, autoclave, colonna scarichi e filettature Gas/BSP.</p>
+        </div>
+
+        <div class="flex overflow-x-auto gap-2 pb-1">
+          <button onclick="switchSchemaTab('centrale')" data-schematab="centrale" class="schema-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-cyan-500 text-slate-950 transition">
+            Centrale Termica &amp; Separatore
+          </button>
+          <button onclick="switchSchemaTab('autoclave')" data-schematab="autoclave" class="schema-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-700 transition">
+            Gruppo Autoclave &amp; Presscontrol
+          </button>
+          <button onclick="switchSchemaTab('scarico')" data-schematab="scarico" class="schema-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-700 transition">
+            Colonna Scarico Ventilata
+          </button>
+        </div>
+
+        <div id="schemaDiagramContainer" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-white text-base"><i class="fa-solid fa-bolt text-cyan-400 mr-2"></i>Filettature Gas BSP (ISO 228 / UNI 338)</h3>
+              <span class="text-xs font-mono text-slate-400">Pollici ↔ mm</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm font-mono">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400">
+                    <th class="py-2.5 px-2">Misura Pollici</th>
+                    <th class="py-2.5 px-2">DN</th>
+                    <th class="py-2.5 px-2">Ø Est. Maschio</th>
+                    <th class="py-2.5 px-2">Foro Femmina</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80 text-slate-200">
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">3/8"</td><td class="py-2 px-2">DN 10</td><td class="py-2 px-2">16.6 mm</td><td class="py-2 px-2">15.0 mm</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">1/2"</td><td class="py-2 px-2">DN 15</td><td class="py-2 px-2">20.9 mm</td><td class="py-2 px-2">18.6 mm</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">3/4"</td><td class="py-2 px-2">DN 20</td><td class="py-2 px-2">26.4 mm</td><td class="py-2 px-2">24.1 mm</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">1"</td><td class="py-2 px-2">DN 25</td><td class="py-2 px-2">33.2 mm</td><td class="py-2 px-2">30.3 mm</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">1" 1/4</td><td class="py-2 px-2">DN 32</td><td class="py-2 px-2">41.9 mm</td><td class="py-2 px-2">38.9 mm</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">1" 1/2</td><td class="py-2 px-2">DN 40</td><td class="py-2 px-2">47.8 mm</td><td class="py-2 px-2">44.8 mm</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">2"</td><td class="py-2 px-2">DN 50</td><td class="py-2 px-2">59.6 mm</td><td class="py-2 px-2">56.6 mm</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-white text-base"><i class="fa-solid fa-layer-group text-safety-orange mr-2"></i>Diametri Tubi Multistrato &amp; Rame</h3>
+              <span class="text-xs font-mono text-slate-400">Esterno × Spessore</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm font-mono">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400">
+                    <th class="py-2.5 px-2">Multistrato</th>
+                    <th class="py-2.5 px-2">Ø Interno</th>
+                    <th class="py-2.5 px-2">Rame Equiv.</th>
+                    <th class="py-2.5 px-2">Uso Tipico</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80 text-slate-200">
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">16 × 2.0 mm</td><td class="py-2 px-2">12.0 mm</td><td class="py-2 px-2">14 × 1 mm</td><td class="py-2 px-2 font-sans text-xs">Singola utenza / Radiatore</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">20 × 2.0 mm</td><td class="py-2 px-2">16.0 mm</td><td class="py-2 px-2">18 × 1 mm</td><td class="py-2 px-2 font-sans text-xs">Adduzione bagno / Caldaia</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">26 × 3.0 mm</td><td class="py-2 px-2">20.0 mm</td><td class="py-2 px-2">22 × 1 mm</td><td class="py-2 px-2 font-sans text-xs">Collettore primario / 2 bagni</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">32 × 3.0 mm</td><td class="py-2 px-2">26.0 mm</td><td class="py-2 px-2">28 × 1.5 mm</td><td class="py-2 px-2 font-sans text-xs">Montante appartamenti / PdC</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">40 × 3.5 mm</td><td class="py-2 px-2">33.0 mm</td><td class="py-2 px-2">35 × 1.5 mm</td><td class="py-2 px-2 font-sans text-xs">Centrale termica / PdC &gt;16kW</td></tr>
+                  <tr><td class="py-2 px-2 text-cyan-400 font-bold">50 × 4.0 mm</td><td class="py-2 px-2">42.0 mm</td><td class="py-2 px-2">42 × 1.5 mm</td><td class="py-2 px-2 font-sans text-xs">Colonna condominiale</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SEZIONE 4: REGISTRO INTERVENTI & COLLAUDI                           -->
+      <!-- =================================================================== -->
+      <section id="sec-registro" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold mb-1">
+              <i class="fa-solid fa-folder-open"></i> Archivio Cantiere &amp; Scadenze
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Registro Interventi &amp; Prova Tenuta</h1>
+            <p class="text-slate-400 text-sm mt-1">Salva rapportini, ricambi utilizzati, scadenze bollino blu ed esporta i dati.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportInterventionsJSON()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-file-export text-cyan-400"></i> Esporta JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="switchRegTab('nuovo')" id="btnRegNuovo" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-cyan-500 text-slate-950 transition">
+            <i class="fa-solid fa-plus mr-1.5"></i> Nuovo Rapportino
+          </button>
+          <button onclick="switchRegTab('collaudo')" id="btnRegCollaudo" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-900 text-slate-300 border border-slate-700 transition">
+            <i class="fa-solid fa-list-check mr-1.5"></i> Checklist Collaudo &amp; Tenuta
+          </button>
+        </div>
+
+        <div id="reg-nuovo" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="font-bold text-white text-lg" id="formRegistroTitle">Compila Rapportino Intervento</h2>
+            <button type="button" onclick="resetInterventionForm()" class="text-xs text-slate-400 hover:text-white underline">Pulisci modulo</button>
+          </div>
+
+          <form id="interventionForm" onsubmit="saveIntervention(event)" class="space-y-4">
+            <input type="hidden" id="editInterventionId" value="" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Cliente / Cantiere *</label>
+                <input type="text" id="intCliente" required placeholder="Es. Condominio Parco — Int. 4 Rossi"
+                  class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Tipologia Impianto</label>
+                <select id="intTipo" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-cyan-400 focus:outline-none">
+                  <option value="Caldaia & Riscaldamento">Caldaia &amp; Riscaldamento</option>
+                  <option value="Idrico Sanitario & Autoclave">Idrico Sanitario &amp; Autoclave</option>
+                  <option value="Scarichi & Sanitari">Scarichi &amp; Sanitari</option>
+                  <option value="Impianto Radiante / PdC">Impianto Radiante / PdC</option>
+                  <option value="Impianto Gas UNI 7129">Impianto Gas UNI 7129</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Anomalia Riscontrata *</label>
+                <input type="text" id="intGuasto" required placeholder="Es. Perdita pressione caldaia, vaso scarico"
+                  class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Intervento Eseguito *</label>
+                <input type="text" id="intLavoro" required placeholder="Es. Sostituzione vaso 8L e valvola 3 bar"
+                  class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-cyan-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-bold uppercase text-slate-300">Ricambi &amp; Materiali Utilizzati</label>
+                <button type="button" onclick="addMaterialRow()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 text-xs font-bold flex items-center gap-1">
+                  <i class="fa-solid fa-plus"></i> Aggiungi Riga Materiale
+                </button>
+              </div>
+              <div id="materialsListContainer" class="space-y-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Ore Manodopera</label>
+                <input type="number" id="intOre" value="1.5" min="0.5" step="0.5"
+                  class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white text-sm focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Scadenza Bollino Blu / Fumi</label>
+                <select id="intScadenzaAnni" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-cyan-400 focus:outline-none">
+                  <option value="0">Nessuna scadenza</option>
+                  <option value="1">Tra 1 Anno (Controllo Annuale)</option>
+                  <option value="2">Tra 2 Anni (Bollino Biennale)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-300 mb-1.5">Note Tecniche / Garanzia</label>
+                <input type="text" id="intNote" placeholder="Es. Consigliato lavaggio chimico impianto"
+                  class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-cyan-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button type="submit" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 flex items-center gap-2 transition">
+                <i class="fa-solid fa-floppy-disk"></i> Salva Intervento
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="reg-collaudo" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-white">Checklist Verbale Prova di Tenuta &amp; Collaudo Impianto</h2>
+              <p class="text-xs text-slate-400">Verifica prima della chiusura tracce (UNI EN 806-4 / UNI 1264 / UNI 7129)</p>
+            </div>
+            <button onclick="resetCollaudoChecklist()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white">Reset Spunte</button>
+          </div>
+
+          <div class="space-y-2.5" id="collaudoChecklistItems"></div>
+        </div>
+
+        <div class="space-y-4 pt-2">
+          <div id="maintenanceRemindersBanner" class="hidden bg-amber-950/30 border border-amber-500/40 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase font-bold text-safety-amber flex items-center gap-1.5">
+                <i class="fa-solid fa-bell"></i> Scadenzario Manutenzioni &amp; Bollino Blu
+              </span>
+              <span id="dueCountBadge" class="text-xs font-mono text-amber-200"></span>
+            </div>
+            <div id="maintenanceRemindersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Storico Lavori Registrati
+            </h2>
+            <div class="relative w-full sm:w-72">
+              <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="filterHistoryInput" oninput="renderInterventionsList()" placeholder="Filtra per cliente o ricambio..."
+                class="w-full pl-9 pr-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <div id="interventionsHistoryGrid" class="space-y-3"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR MOBILE -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 z-40 grid grid-cols-7 px-1 py-1">
+    <button onclick="switchSection('ai')" data-nav="ai" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-cyan-400">
+      <i class="fa-solid fa-robot text-base mb-0.5"></i>
+      <span class="text-[10px] font-bold">AI</span>
+    </button>
+    <button onclick="switchSection('diagnosi')" data-nav="diagnosi" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+      <i class="fa-solid fa-stethoscope text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Guasti</span>
+    </button>
+    <button onclick="switchSection('errori')" data-nav="errori" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+      <i class="fa-solid fa-triangle-exclamation text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Codici</span>
+    </button>
+    <button onclick="switchSection('calcolatori')" data-nav="calcolatori" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+      <i class="fa-solid fa-calculator text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Calcoli</span>
+    </button>
+    <button onclick="switchSection('livella')" data-nav="livella" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+      <i class="fa-solid fa-ruler-horizontal text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Livella</span>
+    </button>
+    <button onclick="switchSection('preventivi')" data-nav="preventivi" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+      <i class="fa-solid fa-file-invoice-dollar text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Prevent.</span>
+    </button>
+    <button onclick="switchSection('registro')" data-nav="registro" class="mob-nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+      <i class="fa-solid fa-clipboard-check text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Registro</span>
+      <span id="mobBadgeCount" class="absolute top-0.5 right-2 px-1 py-0 text-[8px] font-mono font-bold bg-cyan-500 text-slate-950 rounded-full">0</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATIVO PULITO E STRUTTURATO                           -->
+  <!-- ===================================================================== -->
+  <script>
+    /* 1. DATABASE DIAGNOSI GUASTI */
+    const FAULTS_DB = [
+      {
+        id: 'cald-pressione-sale',
+        category: 'caldaia',
+        severity: 'alta',
+        title: 'Pressione impianto sale oltre 3 bar (scarico valvola sicurezza)',
+        summary: 'Aumento progressivo della pressione con apertura della valvola di sicurezza da 3 bar.',
+        safetyNote: 'Chiudere alimentazione idrica caldaia e scaricare pressione prima di smontare il vaso.',
+        tools: ['Manometro digitale / gonfiatore', 'Chiave inglese 17-24 mm', 'Cacciavite'],
+        causes: [
+          { prob: 'Alta (55%)', text: 'Vaso d\'espansione scarico di azoto o membrana forata (acqua esce dalla valvola Schrader).' },
+          { prob: 'Media (30%)', text: 'Rubinetto di carico impianto trafilante o chiuso male.' },
+          { prob: 'Bassa (15%)', text: 'Scambiatore sanitario a piastre bucato (pressione rete sanitaria entra nel primario).' }
+        ],
+        steps: [
+          'Chiudere il rubinetto di carico caldaia e verificare se la pressione continua a salire a bruciatore spento (test scambiatore a piastre).',
+          'Isolare la caldaia tramite i rubinetti di mandata/ritorno e svuotare completamente la pressione interna della caldaia.',
+          'Premere brevemente lo spillo della valvola aria del vaso d\'espansione: se esce acqua, la membrana è rotta e il vaso va sostituito.',
+          'Se esce solo poca aria, gonfiare il vaso a caldaia vuota fino a 1.0 - 1.2 bar con pompa dotata di manometro.',
+          'Riaprire i rubinetti, caricare l\'impianto a 1.3 bar a freddo e sfiatare la valvola jolly.'
+        ]
+      },
+      {
+        id: 'cald-pressione-scende',
+        category: 'caldaia',
+        severity: 'media',
+        title: 'Pressione impianto scende a zero frequente (Blocco bassa pressione)',
+        summary: 'Necessità di ricaricare continuamente l\'impianto ogni pochi giorni.',
+        safetyNote: 'Ispezionare giunzioni a vista e raccordi collettori prima di sospettare perdite sottotraccia.',
+        tools: ['Manometro di controllo', 'Carta assorbente / torcia', 'Chiave per valvole sfogo'],
+        causes: [
+          { prob: 'Alta (50%)', text: 'Vaso d\'espansione sgonfio: a caldo scarica dalla valvola 3 bar, a freddo va a 0 bar.' },
+          { prob: 'Media (35%)', text: 'Trafilamento su valvole detentori radiatori, valvola jolly ossidata o raccordi collettore.' },
+          { prob: 'Bassa (15%)', text: 'Perdita tubazione sottotraccia o scambiatore primario fessurato (condensa acida continua a caldaia spenta).' }
+        ],
+        steps: [
+          'Verificare precarica del vaso d\'espansione a impianto scarico (deve essere ~1.0 bar).',
+          'Controllare la valvola di sicurezza 3 bar collegando un tubicino trasparente o bicchiere per vedere se gocciola durante il riscaldamento.',
+          'Ispezionare tutte le valvole, i detentori dei radiatori e i collettori di distribuzione.',
+          'Staccare il tubo di scarico condensa a caldaia spenta e fredda: se gocciola ancora, lo scambiatore primario è fessurato.'
+        ]
+      },
+      {
+        id: 'cald-acs-tiepida',
+        category: 'caldaia',
+        severity: 'media',
+        title: 'Acqua calda sanitaria (ACS) tiepida o a sbalzi caldo/freddo',
+        summary: 'Il bruciatore modula al minimo o si spegne durante il prelievo sanitario.',
+        safetyNote: 'Togliere tensione 230V alla caldaia prima di testare sonde NTC con multimetro.',
+        tools: ['Multimetro (Ohm)', 'Kit lavaggio chimico / acido tamponato', 'Chiavi a brugola'],
+        causes: [
+          { prob: 'Alta (50%)', text: 'Scambiatore secondario a piastre intasato dal calcare lato sanitario o magnetiti lato primario.' },
+          { prob: 'Media (30%)', text: 'Sonda NTC sanitario starata o flussostato/turbina sporca.' },
+          { prob: 'Bassa (20%)', text: 'Valvola deviatrice a 3 vie trafilante (scalda i termosifoni mentre si apre l\'acqua calda).' }
+        ],
+        steps: [
+          'Aprire un rubinetto acqua calda per 3 minuti e toccare il tubo di mandata riscaldamento sotto caldaia: se diventa caldo, la valvola 3 vie trafila.',
+          'Misurare la resistenza della sonda NTC sanitario (solitamente ~10 kOhm a 25°C) e verificare che non sia incrostata.',
+          'Controllare la portata al rubinetto: se è scarsa rispetto alla fredda, decalcificare lo scambiatore a piastre.',
+          'Pulire il filtro in ingresso acqua fredda sanitaria e la girante del flussostato.'
+        ]
+      },
+      {
+        id: 'idr-autoclave-attacca',
+        category: 'idrico',
+        severity: 'alta',
+        title: 'Autoclave attacca e stacca continuamente (pendolamento)',
+        summary: 'La pompa si avvia ogni pochi secondi anche con prelievo minimo o chiuso.',
+        safetyNote: 'Scollegare l\'alimentazione elettrica della pompa prima di aprire il pressostato o sgonfiare il vaso.',
+        tools: ['Manometro pressione aria', 'Compressore / pompa', 'Multimetro', 'Chiave per pressostato'],
+        causes: [
+          { prob: 'Alta (65%)', text: 'Vaso autoclave sgonfio o membrana interna bucata (manca il polmone d\'aria).' },
+          { prob: 'Media (20%)', text: 'Valvola di non ritorno (ritegno) in aspirazione sporca che lascia tornare acqua nel serbatoio.' },
+          { prob: 'Bassa (15%)', text: 'Perdita su cassetta WC o rubinetto gocciolante a valle.' }
+        ],
+        steps: [
+          'Spegnere la pompa e aprire un rubinetto dell\'impianto per portare la pressione idrica a 0 bar.',
+          'Controllare la precarica aria del vaso autoclave: deve essere 0.2 bar inferiore alla pressione di attacco (es. attacco 1.8 bar -> precarica 1.6 bar).',
+          'Se premendo lo spillo aria esce acqua, sostituire la membrana o l\'intero vaso autoclave.',
+          'Chiudere la saracinesca a valle dell\'autoclave: se la pressione scende comunque, la valvola di non ritorno in aspirazione non tiene.'
+        ]
+      },
+      {
+        id: 'idr-colpo-ariete',
+        category: 'idrico',
+        severity: 'bassa',
+        title: 'Colpi d\'ariete e vibrazioni tubazioni alla chiusura rubinetti',
+        summary: 'Botti secchi nelle pareti quando si chiudono miscelatori monocomando o elettrovalvole.',
+        safetyNote: 'Ridurre la pressione eccessiva di rete protegge anche bollitori e flessibili.',
+        tools: ['Manometro 0-10 bar', 'Riduttore di pressione con manometro', 'Ammortizzatore colpo d\'ariete'],
+        causes: [
+          { prob: 'Alta (55%)', text: 'Pressione di rete stradale troppo elevata (> 4.5 - 5 bar) e assenza di riduttore di pressione.' },
+          { prob: 'Media (30%)', text: 'Velocità eccessiva del fluido in tubazioni sottodimensionate.' },
+          { prob: 'Bassa (15%)', text: 'Tubazioni non staffate correttamente o valvola di ritegno rumorosa.' }
+        ],
+        steps: [
+          'Misurare la pressione statica di rete con un manometro su un rubinetto di servizio o lavatrice.',
+          'Se la pressione supera i 4.0 bar, installare un riduttore di pressione a pistone compensato tarato a 3.0 - 3.5 bar subito dopo il contatore.',
+          'Installare un ammortizzatore di colpo d\'ariete a molla/membrana vicino alle utenze critiche (lavatrice, lavastoviglie).'
+        ]
+      },
+      {
+        id: 'sca-cattivi-odori',
+        category: 'scarichi',
+        severity: 'media',
+        title: 'Cattivi odori di fogna e gorgoglii negli scarichi',
+        summary: 'Risalita di odori dai sanitari o svuotamento dei sifoni dopo lo scarico del WC.',
+        safetyNote: 'Usare guanti in nitrile e occhiali protettivi se si utilizzano disgorganti chimici o sonde.',
+        tools: ['Valvola di aerazione (AAV)', 'Sonda sturalavandini', 'Guarnizioni in gomma EPDM'],
+        causes: [
+          { prob: 'Alta (50%)', text: 'Colonna di scarico priva di ventilazione primaria a tetto: lo scarico del WC crea depressione e risucchia i sifoni.' },
+          { prob: 'Media (30%)', text: 'Guarnizione morsetto WC secca/deformata o piletta bidet senza pescante.' },
+          { prob: 'Bassa (20%)', text: 'Sifone a pavimento/doccia asciutto per scarso utilizzo.' }
+        ],
+        steps: [
+          'Tirare lo sciacquone del WC e osservare l\'acqua nel sifone del bidet o della doccia: se viene risucchiata con gorgoglio, manca ventilazione.',
+          'Installare una valvola di aerazione automatica (AAV / valvola di non ritorno aria) sul punto più alto della diramazione (es. sotto lavabo).',
+          'Verificare la tenuta del morsetto eccentrico dietro il WC e l\'integrità dei tappi ispezione.'
+        ]
+      },
+      {
+        id: 'rad-zone-fredde',
+        category: 'radiante',
+        severity: 'media',
+        title: 'Impianto a pavimento con stanze fredde o flussimetri bloccati',
+        summary: 'Alcuni anelli del collettore non circolano o i flussimetri segnano 0 l/min.',
+        safetyNote: 'Non superare mai i 45-50°C di mandata sul circuito radiante senza termostato di sicurezza a riarmo manuale.',
+        tools: ['Pompa di lavaggio disincrostante', 'Chiave regolazione flussimetri', 'Termometro IR'],
+        causes: [
+          { prob: 'Alta (55%)', text: 'Formazione di alghe/fanghi biologici nei tubi (specialmente tubi senza barriera ossigeno EVOH).' },
+          { prob: 'Media (25%)', text: 'Testina elettrotermica guasta o pistoncino valvola sul collettore bloccato chiuso.' },
+          { prob: 'Bassa (20%)', text: 'Sacche d\'aria negli anelli o prevalenza circolatore insufficiente.' }
+        ],
+        steps: [
+          'Svitare la testina elettrotermica della zona fredda e verificare che lo spillo sottostante scorra liberamente premendolo.',
+          'Chiudere tutti gli altri circuiti sul collettore lasciando aperto solo quello bloccato per forzare lo sfiato dell\'aria con la pompa al massimo.',
+          'Se il flussimetro resta opaco/bloccato, eseguire un lavaggio circuito per circuito con pompa di lavaggio e additivare con biocida + inibitore.'
+        ]
+      }
+    ];
+
+    /* 1B. DATABASE CODICI ERRORE CALDAIE MULTI-MARCA */
+    const BOILER_ERRORS_DB = [
+      { brand: 'Ariston', code: '501', title: 'Mancata rilevazione fiamma / blocco accensione', component: 'Elettrodo ionizzazione / Valvola gas / Sifone condensa', check: 'Verificare scarico condensa ostruito, inversione Fase-Neutro e pressione gas dinamica in ingresso valvola.' },
+      { brand: 'Ariston', code: '108', title: 'Pressione impianto insufficiente (< 0.4 bar)', component: 'Trasduttore pressione / Vaso espansione / Rubinetto carico', check: 'Ricaricare impianto a 1.2 bar a freddo; verificare precarica vaso espansione e perdite sui radiatori.' },
+      { brand: 'Ariston', code: '607', title: 'Contatto pressostato fumi chiuso prima dell\'accensione ventilatore', component: 'Pressostato fumi / Venturi / Scheda elettronica', check: 'Controllare relè ventilatore su scheda e tubicini silicone del pressostato fumi.' },
+      { brand: 'Baxi', code: 'E01', title: 'Blocco mancata accensione bruciatore', component: 'Elettrodo accensione-rilevazione / Valvola gas', check: 'Pulire elettrodo, verificare apertura rubinetto gas e controllare corretta polarità Fase-Neutro.' },
+      { brand: 'Baxi', code: 'E10', title: 'Mancato consenso pressostato idraulico / bassa pressione', component: 'Sensore pressione acqua / Circolatore bloccato', check: 'Portare pressione a 1.2 bar e verificare che l\'alberino del circolatore giri liberamente.' },
+      { brand: 'Baxi', code: 'E03', title: 'Intervento pressostato fumi / termostato fumi', component: 'Ventilatore fumi / Condotto scarico / Pressostato', check: 'Ispezionare terminale coassiale fumi per ostruzioni e pulire presa pressione Venturi.' },
+      { brand: 'Vaillant', code: 'F28', title: 'Mancata accensione all\'avviamento', component: 'Valvola gas / Elettrodo ionizzazione / Accenditore', check: 'Controllare pressione gas, cavo candeletta, sifone condensa e taratura CO₂ valvola gas.' },
+      { brand: 'Vaillant', code: 'F22', title: 'Mancanza d\'acqua o funzionamento a secco', component: 'Sensore pressione / Pompa modulante / Aria nel primario', check: 'Sfiatare il corpo pompa, verificare pressione > 1.0 bar e pulire filtro ritorno.' },
+      { brand: 'Vaillant', code: 'F75', title: 'Nessun salto di pressione all\'avvio della pompa', component: 'Sensore pressione intasato / Girante pompa', check: 'Smontare e pulire il forellino del sensore di pressione sul blocco idraulico.' },
+      { brand: 'Immergas', code: '01', title: 'Blocco mancata accensione', component: 'Elettrodo rilevazione / Scheda accensione / Valvola gas', check: 'Verificare presenza gas, scintilla di accensione e continuità bobine valvola gas.' },
+      { brand: 'Immergas', code: '10', title: 'Pressione impianto insufficiente', component: 'Pressostato acqua / Vaso espansione', check: 'Ripristinare pressione a 1.2 bar tramite rubinetto carico e verificare tenuta valvola 3 bar.' },
+      { brand: 'Immergas', code: '27', title: 'Circolazione insufficiente / sovratemperatura primario', component: 'Circolatore / Filtro defangatore / Scambiatore primario', check: 'Pulire filtro su ritorno, sfiatare aria e verificare assorbimento/giri circolatore.' },
+      { brand: 'Beretta', code: 'A01', title: 'Blocco mancata accensione fiamma', component: 'Trasformatore accensione / Elettrodo / Valvola gas', check: 'Controllare polarità alimentazione 230V, pressione gas e pulizia bruciatore.' },
+      { brand: 'Beretta', code: 'A04', title: 'Pressione acqua impianto insufficiente', component: 'Trasduttore pressione / Perdita circuito', check: 'Rabboccare acqua fino a 1.2 - 1.3 bar e controllare precarica vaso espansione.' },
+      { brand: 'Ferroli', code: 'A01', title: 'Mancata accensione bruciatore', component: 'Elettrodo / Valvola gas / Sifone condensa', check: 'Svuotare sifone condensa, verificare pressione gas e distanza elettrodo (3.5 mm).' },
+      { brand: 'Ferroli', code: 'F37', title: 'Pressione acqua impianto non corretta (< 0.5 bar)', component: 'Sensore pressione / Vaso espansione', check: 'Riempire circuito a 1.2 bar e verificare che non ci siano trafilamenti sulla valvola sicurezza.' },
+      { brand: 'Riello', code: '10', title: 'Blocco accensione fiamma', component: 'Elettrodo ionizzazione / Valvola gas', check: 'Controllare apertura gas, pulizia candeletta e scarico condensa.' },
+      { brand: 'Riello', code: '40', title: 'Pressione circuito riscaldamento bassa', component: 'Pressostato idraulico / Perdite impianto', check: 'Caricare impianto a 1.2 bar a freddo e sfiatare radiatori.' },
+      { brand: 'Junkers/Bosch', code: 'EA', title: 'Fiamma non rilevata / blocco ionizzazione', component: 'Elettrodo ionizzazione / Sifone condensa / Scarico fumi', check: 'Pulire sifone condensa, verificare ricircolo fumi su condotto coassiale e controllare corrente ionizzazione.' },
+      { brand: 'Junkers/Bosch', code: 'E9', title: 'Intervento limitatore temperatura scambiatore', component: 'Termostato sicurezza STB / Circolatore / Sonda NTC', check: 'Verificare circolazione acqua nel primario e continuità del limitatore STB.' }
+    ];
+
+    /* 2. STATO GLOBALE APPLICAZIONE */
+    let currentCategory = 'caldaia';
+    let selectedFaultId = FAULTS_DB[0].id;
+    let vasoMode = 'riscaldamento';
+    let interventions = [];
+    const STORAGE_KEY = 'idrotech_pro_interventions_v1';
+    const CATALOG_STORAGE_KEY = 'idrotech_pro_catalog_v1';
+
+    let spareCatalog = [];
+    let quoteItems = [
+      { desc: 'Uscita tecnica e diagnosi guasto', qty: 1, price: 45 },
+      { desc: 'Manodopera specializzata (ora)', qty: 1.5, price: 40 }
+    ];
+
+    let levelZeroOffset = 0;
+    let currentLevelPercent = 1.5;
+    let rawSensorAngleDeg = 0;
+
+    const UTENZE_UNI = [
+      { id: 'lavabo', name: 'Lavabo / Bidet', uc: 1.0, count: 2 },
+      { id: 'doccia', name: 'Doccia Standard', uc: 2.0, count: 1 },
+      { id: 'vasca', name: 'Vasca da Bagno', uc: 3.0, count: 0 },
+      { id: 'wc', name: 'Cassetta WC', uc: 0.5, count: 2 },
+      { id: 'lavello', name: 'Lavello Cucina', uc: 2.0, count: 1 },
+      { id: 'lavatrice', name: 'Lavatrice / Lavastov.', uc: 2.0, count: 1 }
+    ];
+
+    const COLLAUDO_ITEMS = [
+      { id: 'c1', text: 'Verifica visiva serraggio raccordi a pressare/filettati e assenza tensioni meccaniche sui tubi' },
+      { id: 'c2', text: 'Pressurizzazione circuito idrico sanitario a 1.5 volte la pressione d\'esercizio (min. 6 bar) per 30 minuti' },
+      { id: 'c3', text: 'Verifica stabilità manometro di prova (nessun calo di pressione ΔP = 0 bar)' },
+      { id: 'c4', text: 'Prova deflusso scarichi con riempimento simultaneo apparecchi e verifica tenuta guarnizioni' },
+      { id: 'c5', text: 'Controllo pendenza tubazioni di scarico (1% - 2% = 1-2 cm/metro) e fissaggio staffe' },
+      { id: 'c6', text: 'Verifica precarica vaso d\'espansione e funzionamento valvola di sicurezza / riduttore' },
+      { id: 'c7', text: 'Prova tenuta impianto interno Gas con manometro digitale / ad U (UNI 7129) prima dell\'accensione' }
+    ];
+
+    /* 3. UTILITY & NAVIGAZIONE */
+    function showToast(message, type) {
+      const toastType = type || 'info';
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+        error: 'bg-red-950/95 border-red-500 text-red-200',
+        info: 'bg-slate-900/95 border-cyan-500 text-cyan-100'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-red-400',
+        info: 'fa-circle-info text-cyan-400'
+      };
+      toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium transition-all ' + (colors[toastType] || colors.info);
+      toast.innerHTML = '<i class="fa-solid ' + (icons[toastType] || icons.info) + ' text-base"></i><span class="flex-1">' + message + '</span>';
+      container.appendChild(toast);
+      setTimeout(function () {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(function () { toast.remove(); }, 250);
+      }, 3200);
+    }
+
+    function switchSection(sectionId) {
+      document.querySelectorAll('.app-section').forEach(function (sec) {
+        sec.classList.add('hidden');
+      });
+      const target = document.getElementById('sec-' + sectionId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        if (btn.dataset.nav === sectionId) {
+          btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left font-semibold transition-all bg-cyan-500/15 text-cyan-400 border border-cyan-500/40';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left font-semibold text-slate-300 hover:bg-slate-800/80 border border-transparent transition-all';
+        }
+      });
+
+      document.querySelectorAll('.mob-nav-btn').forEach(function (btn) {
+        if (btn.dataset.nav === sectionId) {
+          btn.classList.remove('text-slate-400');
+          btn.classList.add('text-cyan-400');
+        } else {
+          btn.classList.remove('text-cyan-400');
+          btn.classList.add('text-slate-400');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* 3B. ASSISTENTE AI INTERATTIVO CON L'APP (GEMINI API) */
+    let aiAttachedImageBase64 = null;
+    let aiAttachedImageMime = 'image/jpeg';
+    let aiConversationHistory = [];
+
+    function handleAiPhotoSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      aiAttachedImageMime = file.type || 'image/jpeg';
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        aiAttachedImageBase64 = dataUrl.split(',')[1];
+        document.getElementById('aiImagePreviewThumb').src = dataUrl;
+        document.getElementById('aiImageFileName').textContent = file.name;
+        document.getElementById('aiImagePreviewBar').classList.remove('hidden');
+        showToast('Foto caricata! Scrivi una domanda o premi Invia per analizzarla.', 'info');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAiAttachedImage() {
+      aiAttachedImageBase64 = null;
+      document.getElementById('aiPhotoInput').value = '';
+      document.getElementById('aiImagePreviewBar').classList.add('hidden');
+    }
+
+    function clearAiChat() {
+      aiConversationHistory = [];
+      clearAiAttachedImage();
+      const box = document.getElementById('aiChatMessages');
+      box.innerHTML =
+        '<div class="flex items-start gap-3">' +
+          '<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 shrink-0 mt-0.5">' +
+            '<i class="fa-solid fa-robot text-sm"></i>' +
+          '</div>' +
+          '<div class="bg-slate-950 border border-slate-800 rounded-2xl rounded-tl-sm p-4 text-xs sm:text-sm text-slate-200 max-w-3xl">' +
+            '<div class="font-bold text-cyan-400 mb-1">Nuova sessione avviata</div>' +
+            '<p>Dimmi pure: su quale impianto o caldaia stai lavorando?</p>' +
+          '</div>' +
+        '</div>';
+      showToast('Chat AI azzerata.', 'info');
+    }
+
+    function sendQuickAiPrompt(text) {
+      document.getElementById('aiUserPromptInput').value = text;
+      handleAiChatSubmit(new Event('submit'));
+    }
+
+    function appendAiMessageBubble(role, htmlContent, actionPayload) {
+      const box = document.getElementById('aiChatMessages');
+      const wrapper = document.createElement('div');
+
+      if (role === 'user') {
+        wrapper.className = 'flex items-start justify-end gap-3';
+        wrapper.innerHTML =
+          '<div class="bg-cyan-500/15 border border-cyan-500/40 rounded-2xl rounded-tr-sm p-3.5 sm:p-4 text-xs sm:text-sm text-white max-w-2xl space-y-2">' +
+            htmlContent +
+          '</div>' +
+          '<div class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-cyan-400 shrink-0 mt-0.5">' +
+            '<i class="fa-solid fa-helmet-safety text-sm"></i>' +
+          '</div>';
+      } else {
+        wrapper.className = 'flex items-start gap-3';
+        let actionBtnHtml = '';
+        if (actionPayload && actionPayload.actionType && actionPayload.actionType !== 'NONE') {
+          const actionId = 'ai-act-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+          window[actionId] = actionPayload;
+          actionBtnHtml =
+            '<div class="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">' +
+              '<span class="text-[11px] font-mono text-emerald-400"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Azione pronta nell\'app</span>' +
+              '<button onclick="executeAiAppAction(window[\'' + actionId + '\'])" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-cyan-500/20 transition">' +
+                '<i class="fa-solid fa-bolt"></i> ' + (actionPayload.actionLabel || 'Applica nell\'App') +
+              '</button>' +
+            '</div>';
+        }
+
+        wrapper.innerHTML =
+          '<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 shrink-0 mt-0.5">' +
+            '<i class="fa-solid fa-robot text-sm"></i>' +
+          '</div>' +
+          '<div class="bg-slate-950 border border-slate-800 rounded-2xl rounded-tl-sm p-4 text-xs sm:text-sm text-slate-200 space-y-3 max-w-3xl leading-relaxed">' +
+            htmlContent +
+            actionBtnHtml +
+          '</div>';
+      }
+
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+      return wrapper;
+    }
+
+    function formatAiTextToHtml(rawText) {
+      return rawText
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function executeAiAppAction(act) {
+      if (!act || !act.actionType) return;
+
+      if (act.actionType === 'OPEN_GAS_CALC') {
+        switchSection('calcolatori');
+        switchCalcTab('gas');
+        if (act.gasType) document.getElementById('gasType').value = act.gasType;
+        if (act.gasPowerKw) document.getElementById('gasPowerKw').value = act.gasPowerKw;
+        if (act.gasLengthM) document.getElementById('gasLengthM').value = act.gasLengthM;
+        if (act.gasFittings !== undefined) document.getElementById('gasFittings').value = act.gasFittings;
+        calcGasPipe();
+        showToast('Calcolatore Gas UNI 7129 compilato dall\'AI!', 'success');
+      } else if (act.actionType === 'OPEN_VASO_CALC') {
+        switchSection('calcolatori');
+        switchCalcTab('vaso');
+        if (act.vasoMode) setVasoMode(act.vasoMode);
+        if (act.vasoLitri) document.getElementById('vasoLitri').value = act.vasoLitri;
+        if (act.vasoAltezza) document.getElementById('vasoAltezza').value = act.vasoAltezza;
+        calcVaso();
+        showToast('Calcolatore Vaso d\'Espansione impostato dall\'AI!', 'success');
+      } else if (act.actionType === 'OPEN_BOILER_ERROR') {
+        switchSection('errori');
+        if (act.boilerBrand) document.getElementById('errorBrandSelect').value = act.boilerBrand;
+        if (act.boilerCode) document.getElementById('errorCodeInput').value = act.boilerCode;
+        filterBoilerErrors();
+        showToast('Ricerca codice errore caldaia avviata dall\'AI!', 'success');
+      } else if (act.actionType === 'FILL_REGISTRO') {
+        switchSection('registro');
+        switchRegTab('nuovo');
+        if (act.cliente) document.getElementById('intCliente').value = act.cliente;
+        if (act.tipoImpianto) document.getElementById('intTipo').value = act.tipoImpianto;
+        if (act.guasto) document.getElementById('intGuasto').value = act.guasto;
+        if (act.lavoro) document.getElementById('intLavoro').value = act.lavoro;
+        if (act.note) document.getElementById('intNote').value = act.note;
+        if (act.materiali && Array.isArray(act.materiali) && act.materiali.length > 0) {
+          const matBox = document.getElementById('materialsListContainer');
+          matBox.innerHTML = '';
+          act.materiali.forEach(function (m) {
+            addMaterialRow(m.desc || '', m.qty || '1 pz');
+          });
+        }
+        showToast('Rapportino precompilato dall\'AI! Controlla e salva.', 'success');
+      } else if (act.actionType === 'FILL_QUOTE') {
+        switchSection('preventivi');
+        if (act.cliente) document.getElementById('quoteClientName').value = act.cliente;
+        if (act.vatRate !== undefined) document.getElementById('quoteVatRate').value = String(act.vatRate);
+        if (act.quoteItems && Array.isArray(act.quoteItems) && act.quoteItems.length > 0) {
+          quoteItems = act.quoteItems.map(function (q) {
+            return {
+              desc: q.desc || 'Voce intervento',
+              qty: Number(q.qty) || 1,
+              price: Number(q.price) || 0
+            };
+          });
+          renderQuoteTable();
+        }
+        showToast('Preventivo generato dall\'AI!', 'success');
+      } else if (act.actionType === 'OPEN_LIVELLA') {
+        switchSection('livella');
+        showToast('Livella pendenze scarichi aperta!', 'info');
+      }
+    }
+
+    async function fetchGeminiWithBackoff(url, payload, maxRetries) {
+      const retries = maxRetries || 4;
+      let delay = 1000;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+          }
+          return await response.json();
+        } catch (err) {
+          if (attempt === retries) throw err;
+          await new Promise(function (resolve) { setTimeout(resolve, delay); });
+          delay *= 2;
+        }
+      }
+    }
+
+    async function handleAiChatSubmit(event) {
+      if (event) event.preventDefault();
+      const inputEl = document.getElementById('aiUserPromptInput');
+      const promptText = inputEl.value.trim();
+      const hasImage = Boolean(aiAttachedImageBase64);
+
+      if (!promptText && !hasImage) {
+        showToast('Scrivi una richiesta o allega una foto prima di inviare.', 'info');
+        return;
+      }
+
+      const userQuery = promptText || 'Analizza questa foto tecnica di un impianto idraulico/termico: individua componenti, eventuali anomalie e suggerisci la procedura di intervento.';
+      let userHtml = '<p>' + formatAiTextToHtml(userQuery) + '</p>';
+      if (hasImage) {
+        userHtml += '<div class="text-[11px] font-mono text-cyan-300"><i class="fa-solid fa-image mr-1"></i> Foto tecnica allegata</div>';
+      }
+      appendAiMessageBubble('user', userHtml);
+
+      inputEl.value = '';
+      const imageCopyBase64 = aiAttachedImageBase64;
+      const imageCopyMime = aiAttachedImageMime;
+      clearAiAttachedImage();
+
+      const loadingBubble = appendAiMessageBubble(
+        'ai',
+        '<div class="flex items-center gap-2.5 text-cyan-400 font-mono text-xs"><i class="fa-solid fa-circle-notch fa-spin"></i> Analisi tecnica in corso &amp; preparazione strumenti app...</div>'
+      );
+
+      const sendBtn = document.getElementById('aiSendBtn');
+      sendBtn.disabled = true;
+
+      const userParts = [{ text: userQuery }];
+      if (imageCopyBase64) {
+        userParts.push({
+          inlineData: {
+            mimeType: imageCopyMime,
+            data: imageCopyBase64
+          }
+        });
+      }
+
+      aiConversationHistory.push({ role: 'user', parts: userParts });
+
+      const systemPrompt =
+        'Sei IdroTech AI, un ingegnere termotecnico e mastro idraulico italiano esperto di caldaie a condensazione, pompe di calore, impianti idrico-sanitari, gas (UNI 7129), scarichi (UNI EN 12056) e impianti radianti. ' +
+        'Rispondi in italiano chiaro, pratico e strutturato con elenchi puntati per aiutare l\'idraulico in cantiere. ' +
+        'Inoltre interagisci direttamente con l\'app IdroTech Pro compilando l\'oggetto "appAction" quando la richiesta riguarda: ' +
+        '1) Dimensionamento tubo gas -> actionType="OPEN_GAS_CALC" con gasType ("G20" o "G31"), gasPowerKw, gasLengthM, gasFittings; ' +
+        '2) Vaso d\'espansione -> actionType="OPEN_VASO_CALC" con vasoMode ("riscaldamento" o "acs"), vasoLitri, vasoAltezza; ' +
+        '3) Codice errore caldaia -> actionType="OPEN_BOILER_ERROR" con boilerBrand (Ariston, Baxi, Vaillant, Beretta, Ferroli, Riello, Immergas, Junkers/Bosch) e boilerCode; ' +
+        '4) Rapportino intervento -> actionType="FILL_REGISTRO" con cliente, tipoImpianto, guasto, lavoro, note e lista materiali [{desc, qty}]; ' +
+        '5) Preventivo rapido -> actionType="FILL_QUOTE" con cliente, vatRate (10 o 22) e quoteItems [{desc, qty, price}]; ' +
+        '6) Verifica pendenze scarichi -> actionType="OPEN_LIVELLA"; ' +
+        '7) Altrimenti actionType="NONE".';
+
+      const payload = {
+        contents: aiConversationHistory.slice(-8),
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              answerMarkdown: { type: 'STRING' },
+              appAction: {
+                type: 'OBJECT',
+                properties: {
+                  actionType: {
+                    type: 'STRING',
+                    enum: ['NONE', 'OPEN_GAS_CALC', 'OPEN_VASO_CALC', 'OPEN_BOILER_ERROR', 'FILL_REGISTRO', 'FILL_QUOTE', 'OPEN_LIVELLA']
+                  },
+                  actionLabel: { type: 'STRING' },
+                  gasType: { type: 'STRING' },
+                  gasPowerKw: { type: 'NUMBER' },
+                  gasLengthM: { type: 'NUMBER' },
+                  gasFittings: { type: 'NUMBER' },
+                  vasoMode: { type: 'STRING' },
+                  vasoLitri: { type: 'NUMBER' },
+                  vasoAltezza: { type: 'NUMBER' },
+                  boilerBrand: { type: 'STRING' },
+                  boilerCode: { type: 'STRING' },
+                  cliente: { type: 'STRING' },
+                  tipoImpianto: { type: 'STRING' },
+                  guasto: { type: 'STRING' },
+                  lavoro: { type: 'STRING' },
+                  note: { type: 'STRING' },
+                  materiali: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        desc: { type: 'STRING' },
+                        qty: { type: 'STRING' }
+                      }
+                    }
+                  },
+                  vatRate: { type: 'NUMBER' },
+                  quoteItems: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        desc: { type: 'STRING' },
+                        qty: { type: 'NUMBER' },
+                        price: { type: 'NUMBER' }
+                      }
+                    }
+                  }
+                },
+                required: ['actionType', 'actionLabel']
+              }
+            },
+            required: ['answerMarkdown', 'appAction']
+          }
+        }
+      };
+
+      const apiKey = '';
+      const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=' + apiKey;
+
+      try {
+        const result = await fetchGeminiWithBackoff(apiUrl, payload, 4);
+        const rawJson = result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
+        loadingBubble.remove();
+
+        if (rawJson) {
+          const parsed = JSON.parse(rawJson);
+          aiConversationHistory.push({ role: 'model', parts: [{ text: parsed.answerMarkdown }] });
+          appendAiMessageBubble('ai', '<div>' + formatAiTextToHtml(parsed.answerMarkdown) + '</div>', parsed.appAction);
+        } else {
+          appendAiMessageBubble('ai', '<p class="text-amber-300">Risposta non ricevuta dal modello. Riprova tra qualche istante.</p>');
+        }
+      } catch (err) {
+        loadingBubble.remove();
+        appendAiMessageBubble('ai', '<p class="text-red-400">Errore di connessione con il servizio AI. Verifica la rete e riprova.</p>');
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function resetUtenze() {
+      UTENZE_UNI.forEach(function (u) { u.count = 0; });
+      renderUtenzeControls();
+    }
+
+    /* 4. LOGICA DIAGNOSI GUASTI & CODICI ERRORE CALDAIA */
+    function selectCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(function (btn) {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn p-3.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition';
+        } else {
+          btn.className = 'cat-btn p-3.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition';
+        }
+      });
+      const firstInCat = FAULTS_DB.find(function (f) { return f.category === cat; });
+      if (firstInCat) selectedFaultId = firstInCat.id;
+      renderFaultsList();
+    }
+
+    function renderFaultsList() {
+      const searchInput = document.getElementById('faultSearchInput');
+      const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+      const container = document.getElementById('faultsListContainer');
+      if (!container) return;
+
+      const filtered = FAULTS_DB.filter(function (f) {
+        if (query) {
+          return (f.title + ' ' + f.summary).toLowerCase().indexOf(query) !== -1;
+        }
+        return f.category === currentCategory;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400">Nessun guasto corrispondente alla ricerca.</div>';
+        return;
+      }
+
+      if (!filtered.some(function (f) { return f.id === selectedFaultId; })) {
+        selectedFaultId = filtered[0].id;
+      }
+
+      container.innerHTML = filtered.map(function (f) {
+        const isSelected = f.id === selectedFaultId;
+        const sevBadge = f.severity === 'alta'
+          ? '<span class="px-2 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/30 text-[10px] font-mono uppercase">Urgente</span>'
+          : '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono uppercase">Standard</span>';
+
+        return '<button onclick="selectFault(\'' + f.id + '\')" class="w-full text-left p-4 rounded-2xl border transition ' +
+          (isSelected ? 'bg-slate-900 border-cyan-500 shadow-lg shadow-cyan-500/10' : 'bg-slate-900/60 border-slate-800 hover:border-slate-700') + '">' +
+          '<div class="flex items-center justify-between gap-2 mb-1">' +
+            '<span class="text-[10px] font-mono uppercase text-cyan-400 font-bold">' + f.category + '</span>' +
+            sevBadge +
+          '</div>' +
+          '<div class="font-bold text-sm text-white leading-snug">' + f.title + '</div>' +
+          '<p class="text-xs text-slate-400 mt-1 line-clamp-2">' + f.summary + '</p>' +
+        '</button>';
+      }).join('');
+
+      renderFaultDetail(selectedFaultId);
+    }
+
+    function selectFault(id) {
+      selectedFaultId = id;
+      renderFaultsList();
+    }
+
+    function renderFaultDetail(id) {
+      const fault = FAULTS_DB.find(function (f) { return f.id === id; }) || FAULTS_DB[0];
+      const container = document.getElementById('faultDetailContainer');
+      if (!container || !fault) return;
+
+      const toolsHtml = fault.tools.map(function (t) {
+        return '<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 font-mono"><i class="fa-solid fa-wrench text-cyan-400 mr-1"></i>' + t + '</span>';
+      }).join('');
+
+      const causesHtml = fault.causes.map(function (c) {
+        return '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-start gap-2.5 text-xs">' +
+          '<span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 font-mono font-bold shrink-0">' + c.prob + '</span>' +
+          '<span class="text-slate-200">' + c.text + '</span>' +
+        '</div>';
+      }).join('');
+
+      const stepsHtml = fault.steps.map(function (s, idx) {
+        return '<label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 cursor-pointer text-xs sm:text-sm">' +
+          '<input type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500 shrink-0" />' +
+          '<span class="text-slate-200"><strong class="font-mono text-cyan-400 mr-1">0' + (idx + 1) + '.</strong> ' + s + '</span>' +
+        '</label>';
+      }).join('');
+
+      container.innerHTML =
+        '<div class="space-y-5">' +
+          '<div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">' +
+            '<div>' +
+              '<h2 class="text-lg sm:text-xl font-extrabold text-white">' + fault.title + '</h2>' +
+              '<p class="text-xs text-slate-400 mt-1">' + fault.summary + '</p>' +
+            '</div>' +
+            '<button onclick="createRapportinoFromFault(\'' + fault.id + '\')" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shrink-0 transition">' +
+              '<i class="fa-solid fa-file-pen"></i> Apri Rapportino' +
+            '</button>' +
+          '</div>' +
+          '<div class="p-3.5 rounded-xl bg-orange-950/30 border border-orange-500/40 text-xs text-orange-200 flex items-start gap-2.5">' +
+            '<i class="fa-solid fa-triangle-exclamation text-safety-orange mt-0.5"></i>' +
+            '<div><strong>Sicurezza Operativa:</strong> ' + fault.safetyNote + '</div>' +
+          '</div>' +
+          '<div class="space-y-2">' +
+            '<div class="text-xs font-mono uppercase text-slate-400 font-bold">Attrezzatura Necessaria</div>' +
+            '<div class="flex flex-wrap gap-1.5">' + toolsHtml + '</div>' +
+          '</div>' +
+          '<div class="space-y-2">' +
+            '<div class="text-xs font-mono uppercase text-slate-400 font-bold">Cause Probabili (in ordine di frequenza)</div>' +
+            '<div class="space-y-2">' + causesHtml + '</div>' +
+          '</div>' +
+          '<div class="space-y-2">' +
+            '<div class="text-xs font-mono uppercase text-slate-400 font-bold">Checklist Controlli &amp; Risoluzione</div>' +
+            '<div class="space-y-2">' + stepsHtml + '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function createRapportinoFromFault(faultId) {
+      const fault = FAULTS_DB.find(function (f) { return f.id === faultId; });
+      if (!fault) return;
+      switchSection('registro');
+      switchRegTab('nuovo');
+      document.getElementById('intGuasto').value = fault.title;
+      showToast('Anomalia trasferita nel modulo rapportino!', 'info');
+    }
+
+    function setBrandFilter(brand) {
+      const sel = document.getElementById('errorBrandSelect');
+      if (sel) sel.value = brand;
+      document.querySelectorAll('.brand-pill').forEach(function (pill) {
+        const pillBrand = pill.textContent.trim() === 'Tutte' ? 'ALL' : pill.textContent.trim();
+        if (pillBrand === brand) {
+          pill.className = 'brand-pill px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+        } else {
+          pill.className = 'brand-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-600';
+        }
+      });
+      filterBoilerErrors();
+    }
+
+    function filterBoilerErrors() {
+      const brandSel = document.getElementById('errorBrandSelect');
+      const codeInp = document.getElementById('errorCodeInput');
+      const grid = document.getElementById('boilerErrorsGrid');
+      const countEl = document.getElementById('boilerErrorsCount');
+      if (!grid) return;
+
+      const brand = brandSel ? brandSel.value : 'ALL';
+      const query = codeInp ? codeInp.value.toLowerCase().trim() : '';
+
+      const results = BOILER_ERRORS_DB.filter(function (item) {
+        const matchBrand = brand === 'ALL' || item.brand === brand;
+        const matchQuery = !query || (item.code + ' ' + item.title + ' ' + item.component + ' ' + item.brand).toLowerCase().indexOf(query) !== -1;
+        return matchBrand && matchQuery;
+      });
+
+      if (countEl) countEl.textContent = results.length + ' codici';
+
+      if (results.length === 0) {
+        grid.innerHTML = '<div class="col-span-full p-6 rounded-2xl bg-slate-900 border border-dashed border-slate-700 text-center text-xs text-slate-400">Nessun codice errore trovato. Prova a chiedere direttamente all\'<strong>Assistente IdroTech AI</strong>!</div>';
+        return;
+      }
+
+      grid.innerHTML = results.map(function (err) {
+        return '<div class="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-4 sm:p-5 space-y-3 transition">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-white">' + err.brand + '</span>' +
+              '<span class="px-3 py-1 rounded-lg bg-red-500/15 border border-red-500/40 font-mono font-extrabold text-sm text-red-400">' + err.code + '</span>' +
+            '</div>' +
+            '<button onclick="sendBoilerErrorToRegistro(\'' + err.brand + '\', \'' + err.code + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 text-xs font-bold">' +
+              '+ Rapportino' +
+            '</button>' +
+          '</div>' +
+          '<div class="font-bold text-white text-sm">' + err.title + '</div>' +
+          '<div class="text-xs text-slate-300 bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">' +
+            '<div><strong class="text-safety-orange">Componente:</strong> ' + err.component + '</div>' +
+            '<div><strong class="text-cyan-400">Primo Controllo:</strong> ' + err.check + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function sendBoilerErrorToRegistro(brand, code) {
+      const found = BOILER_ERRORS_DB.find(function (e) { return e.brand === brand && e.code === code; });
+      switchSection('registro');
+      switchRegTab('nuovo');
+      document.getElementById('intTipo').value = 'Caldaia & Riscaldamento';
+      document.getElementById('intGuasto').value = found ? (found.brand + ' Errore ' + found.code + ' - ' + found.title) : (brand + ' Errore ' + code);
+      showToast('Codice errore ' + brand + ' ' + code + ' inserito nel rapportino!', 'success');
+    }
+
+    /* 5. CALCOLATORI TECNICI: GAS UNI 7129, VASO ESPANSIONE, UTENZE */
+    function calcGasPipe() {
+      const gasType = document.getElementById('gasType').value;
+      const kw = parseFloat(document.getElementById('gasPowerKw').value) || 24;
+      const lenM = parseFloat(document.getElementById('gasLengthM').value) || 10;
+      const fittings = parseFloat(document.getElementById('gasFittings').value) || 0;
+
+      const leq = lenM + (fittings * 0.5);
+      document.getElementById('resGasLeq').textContent = leq.toFixed(1) + ' m';
+
+      // Potere calorifico inferiore: Metano G20 ~ 9.59 kWh/Sm³, GPL G31 ~ 25.8 kWh/Sm³
+      const pci = gasType === 'G20' ? 9.59 : 25.8;
+      const densityRel = gasType === 'G20' ? 0.62 : 1.55;
+      const dpMax = gasType === 'G20' ? 1.0 : 2.0;
+      const qM3h = kw / pci;
+      document.getElementById('resGasFlow').textContent = 'Portata: ' + qM3h.toFixed(2) + ' m³/h';
+
+      function evalMaterial(candidates) {
+        for (let i = 0; i < candidates.length; i++) {
+          const c = candidates[i];
+          // Formula di Renouard semplificata per bassa pressione gas (mbar)
+          const dp = 23200 * densityRel * leq * Math.pow(qM3h, 1.82) * Math.pow(c.dIntMm, -4.82);
+          if (dp <= dpMax || i === candidates.length - 1) {
+            return { label: c.label, dp: dp, ok: dp <= dpMax };
+          }
+        }
+      }
+
+      const rameRes = evalMaterial([
+        { label: 'Ø 15x1 mm', dIntMm: 13 },
+        { label: 'Ø 18x1 mm', dIntMm: 16 },
+        { label: 'Ø 22x1 mm', dIntMm: 20 },
+        { label: 'Ø 28x1.5 mm', dIntMm: 25 },
+        { label: 'Ø 35x1.5 mm', dIntMm: 32 },
+        { label: 'Ø 42x1.5 mm', dIntMm: 39 }
+      ]);
+
+      const multiRes = evalMaterial([
+        { label: 'Ø 16x2 mm', dIntMm: 12 },
+        { label: 'Ø 20x2 mm', dIntMm: 16 },
+        { label: 'Ø 26x3 mm', dIntMm: 20 },
+        { label: 'Ø 32x3 mm', dIntMm: 26 },
+        { label: 'Ø 40x3.5 mm', dIntMm: 33 },
+        { label: 'Ø 50x4 mm', dIntMm: 42 }
+      ]);
+
+      const acciaioRes = evalMaterial([
+        { label: '1/2" (DN15)', dIntMm: 16.0 },
+        { label: '3/4" (DN20)', dIntMm: 21.6 },
+        { label: '1" (DN25)', dIntMm: 27.2 },
+        { label: '1" 1/4 (DN32)', dIntMm: 35.9 },
+        { label: '1" 1/2 (DN40)', dIntMm: 41.8 },
+        { label: '2" (DN50)', dIntMm: 53.0 }
+      ]);
+
+      document.getElementById('resGasRameDiam').textContent = rameRes.label;
+      document.getElementById('resGasRameDp').textContent = 'ΔP stimata: ' + rameRes.dp.toFixed(2) + ' mbar ' + (rameRes.ok ? '(OK)' : '(Oltre limite)');
+      document.getElementById('resGasRameDp').className = rameRes.ok ? 'text-[11px] font-mono text-emerald-400' : 'text-[11px] font-mono text-red-400';
+
+      document.getElementById('resGasMultiDiam').textContent = multiRes.label;
+      document.getElementById('resGasMultiDp').textContent = 'ΔP stimata: ' + multiRes.dp.toFixed(2) + ' mbar ' + (multiRes.ok ? '(OK)' : '(Oltre limite)');
+      document.getElementById('resGasMultiDp').className = multiRes.ok ? 'text-[11px] font-mono text-emerald-400' : 'text-[11px] font-mono text-red-400';
+
+      document.getElementById('resGasAcciaioDiam').textContent = acciaioRes.label;
+      document.getElementById('resGasAcciaioDp').textContent = 'ΔP stimata: ' + acciaioRes.dp.toFixed(2) + ' mbar ' + (acciaioRes.ok ? '(OK)' : '(Oltre limite)');
+      document.getElementById('resGasAcciaioDp').className = acciaioRes.ok ? 'text-[11px] font-mono text-emerald-400' : 'text-[11px] font-mono text-red-400';
+    }
+
+    function switchCalcTab(tabKey) {
+      document.querySelectorAll('.calc-panel').forEach(function (p) { p.classList.add('hidden'); });
+      const activePanel = document.getElementById('calc-' + tabKey);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.calc-tab-btn').forEach(function (btn) {
+        if (btn.dataset.calctab === tabKey) {
+          btn.className = 'calc-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20 transition';
+        } else {
+          btn.className = 'calc-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-600 transition';
+        }
+      });
+    }
+
+    function setVasoMode(mode) {
+      vasoMode = mode;
+      const btnR = document.getElementById('btnVasoRisc');
+      const btnA = document.getElementById('btnVasoAcs');
+      if (mode === 'riscaldamento') {
+        btnR.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+        btnA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400';
+        document.getElementById('vasoTemp').value = '0.0290';
+        document.getElementById('vasoPmax').value = '3.0';
+      } else {
+        btnA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+        btnR.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400';
+        document.getElementById('vasoTemp').value = '0.0170';
+        document.getElementById('vasoPmax').value = '6.0';
+      }
+      calcVaso();
+    }
+
+    function calcVaso() {
+      const litri = parseFloat(document.getElementById('vasoLitri').value) || 100;
+      const altezza = parseFloat(document.getElementById('vasoAltezza').value) || 5;
+      const nCoeff = parseFloat(document.getElementById('vasoTemp').value) || 0.029;
+      const pMaxValv = parseFloat(document.getElementById('vasoPmax').value) || 3.0;
+
+      const pPrecarica = vasoMode === 'acs'
+        ? Math.max(1.5, (altezza / 10) + 1.5)
+        : Math.max(0.8, (altezza / 10) + 0.3);
+
+      const pFin = pMaxValv * 0.9;
+      const coeffRend = Math.max(0.15, 1 - ((pPrecarica + 1) / (pFin + 1)));
+      const vMin = (litri * nCoeff) / coeffRend;
+
+      const taglie = [5, 8, 12, 18, 24, 35, 50, 80, 100, 150, 200, 300, 500];
+      const tagliaComm = taglie.find(function (t) { return t >= vMin; }) || Math.ceil(vMin);
+
+      document.getElementById('resVasoMin').textContent = vMin.toFixed(1) + ' L';
+      document.getElementById('resVasoComm').textContent = tagliaComm + ' L';
+      document.getElementById('resVasoPrecarica').textContent = pPrecarica.toFixed(1) + ' bar';
+    }
+
+    function renderUtenzeControls() {
+      const grid = document.getElementById('utenzeCountersGrid');
+      if (!grid) return;
+      grid.innerHTML = UTENZE_UNI.map(function (u, idx) {
+        return '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">' +
+          '<div>' +
+            '<div class="text-xs font-bold text-white">' + u.name + '</div>' +
+            '<div class="text-[11px] font-mono text-slate-400">' + u.uc.toFixed(1) + ' UC / cad.</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-2">' +
+            '<button onclick="changeUtenzaCount(' + idx + ', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">-</button>' +
+            '<span class="w-6 text-center font-mono font-bold text-cyan-400 text-sm">' + u.count + '</span>' +
+            '<button onclick="changeUtenzaCount(' + idx + ', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">+</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      calcTubazioni();
+    }
+
+    function changeUtenzaCount(idx, delta) {
+      if (!UTENZE_UNI[idx]) return;
+      UTENZE_UNI[idx].count = Math.max(0, UTENZE_UNI[idx].count + delta);
+      renderUtenzeControls();
+    }
+
+    function calcTubazioni() {
+      const ucTot = UTENZE_UNI.reduce(function (sum, u) { return sum + (u.uc * u.count); }, 0);
+      const qLs = ucTot === 0 ? 0 : Math.min(3.5, 0.14 * Math.pow(ucTot, 0.65));
+      const qMin = qLs * 60;
+
+      document.getElementById('resUcTot').textContent = ucTot.toFixed(1) + ' UC';
+      document.getElementById('resPortata').textContent = qLs.toFixed(2) + ' l/s';
+      document.getElementById('resPortataMin').textContent = qMin.toFixed(1) + ' l/min';
+
+      let dIntMm = 12;
+      let multi = 'Ø 16x2 mm';
+      let rame = 'Ø 15x1 mm';
+      let ppr = 'Ø 20x3.4 mm';
+
+      if (qLs > 0.25 && qLs <= 0.45) {
+        dIntMm = 16; multi = 'Ø 20x2 mm'; rame = 'Ø 18x1 mm'; ppr = 'Ø 25x4.2 mm';
+      } else if (qLs > 0.45 && qLs <= 0.85) {
+        dIntMm = 20; multi = 'Ø 26x3 mm'; rame = 'Ø 22x1 mm'; ppr = 'Ø 32x5.4 mm';
+      } else if (qLs > 0.85 && qLs <= 1.50) {
+        dIntMm = 26; multi = 'Ø 32x3 mm'; rame = 'Ø 28x1.5 mm'; ppr = 'Ø 40x6.7 mm';
+      } else if (qLs > 1.50) {
+        dIntMm = 33; multi = 'Ø 40x3.5 mm'; rame = 'Ø 35x1.5 mm'; ppr = 'Ø 50x8.3 mm';
+      }
+
+      const areaM2 = Math.PI * Math.pow((dIntMm / 1000) / 2, 2);
+      const vel = qLs === 0 ? 0 : (qLs / 1000) / areaM2;
+
+      document.getElementById('resDiamMulti').textContent = multi;
+      document.getElementById('resDiamRame').textContent = rame;
+      document.getElementById('resDiamPpr').textContent = ppr;
+
+      const velEl = document.getElementById('resVelocita');
+      velEl.textContent = vel.toFixed(2) + ' m/s ' + (vel <= 2.0 ? '(Ottimale < 2.0 m/s)' : '(Attenzione: velocità alta)');
+      velEl.className = vel <= 2.0 ? 'font-mono font-bold text-emerald-400' : 'font-mono font-bold text-safety-orange';
+    }
+
+    function calcWaterVolumes() {
+      const dMm = parseFloat(document.getElementById('volPipeDiam').value) || 16;
+      const lenM = parseFloat(document.getElementById('volPipeLen').value) || 0;
+      const rM = (dMm / 1000) / 2;
+      const pipeLitri = Math.PI * rM * rM * lenM * 1000;
+      document.getElementById('resPipeLitri').textContent = pipeLitri.toFixed(2) + ' Litri';
+      document.getElementById('resPipeAntigelo').textContent = (pipeLitri * 0.3).toFixed(1) + ' L';
+
+      const tDiamCm = parseFloat(document.getElementById('volTankDiam').value) || 0;
+      const tHeightCm = parseFloat(document.getElementById('volTankHeight').value) || 0;
+      const rDm = (tDiamCm / 10) / 2;
+      const hDm = tHeightCm / 10;
+      const tankLitri = Math.PI * rDm * rDm * hDm;
+      document.getElementById('resTankLitri').textContent = Math.round(tankLitri) + ' Litri';
+      document.getElementById('resTankPeso').textContent = Math.round(tankLitri) + ' kg';
+    }
+
+    function calcTermico() {
+      const mq = parseFloat(document.getElementById('termMq').value) || 0;
+      const alt = parseFloat(document.getElementById('termAlt').value) || 2.7;
+      const coeff = parseFloat(document.getElementById('termCoeff').value) || 35;
+      const resaEl = parseFloat(document.getElementById('termElemResa').value) || 135;
+
+      const vol = mq * alt;
+      const watt = Math.round(vol * coeff);
+      const kcal = Math.round(watt * 0.86);
+      const numElem = Math.ceil(watt / resaEl);
+      const metriTubo = Math.round(mq * 9.5);
+
+      document.getElementById('resTermWatt').textContent = watt.toLocaleString('it-IT') + ' W';
+      document.getElementById('resTermKcal').textContent = kcal.toLocaleString('it-IT') + ' kcal/h';
+      document.getElementById('resTermElementi').textContent = numElem + ' elem.';
+      document.getElementById('resTermTuboPav').textContent = '~' + metriTubo + ' m';
+    }
+
+    function convertPressure(source) {
+      let bar = 1;
+      if (source === 'bar') bar = parseFloat(document.getElementById('convBar').value) || 0;
+      if (source === 'mca') bar = (parseFloat(document.getElementById('convMca').value) || 0) / 10.197;
+      if (source === 'psi') bar = (parseFloat(document.getElementById('convPsi').value) || 0) / 14.5038;
+      if (source === 'kpa') bar = (parseFloat(document.getElementById('convKpa').value) || 0) / 100;
+
+      if (source !== 'bar') document.getElementById('convBar').value = bar.toFixed(2);
+      if (source !== 'mca') document.getElementById('convMca').value = (bar * 10.197).toFixed(1);
+      if (source !== 'psi') document.getElementById('convPsi').value = (bar * 14.5038).toFixed(1);
+      if (source !== 'kpa') document.getElementById('convKpa').value = (bar * 100).toFixed(0);
+    }
+
+    function convertPower(source) {
+      let kw = 24;
+      if (source === 'kw') kw = parseFloat(document.getElementById('convKw').value) || 0;
+      if (source === 'kcal') kw = (parseFloat(document.getElementById('convKcal').value) || 0) / 860;
+      if (source === 'btu') kw = (parseFloat(document.getElementById('convBtu').value) || 0) / 3412.14;
+
+      if (source !== 'kw') document.getElementById('convKw').value = kw.toFixed(2);
+      if (source !== 'kcal') document.getElementById('convKcal').value = Math.round(kw * 860);
+      if (source !== 'btu') document.getElementById('convBtu').value = Math.round(kw * 3412.14);
+    }
+
+    /* 5B. LIVELLA DIGITALE SCARICHI */
+    function renderLevelUI(pct) {
+      currentLevelPercent = pct;
+      const clamped = Math.max(-5, Math.min(5, pct));
+      const absPct = Math.abs(clamped);
+      const deg = Math.atan(absPct / 100) * (180 / Math.PI);
+
+      document.getElementById('levelPercentVal').textContent = absPct.toFixed(1) + '%';
+      document.getElementById('levelCmVal').textContent = absPct.toFixed(1) + ' cm/m';
+      document.getElementById('levelDegVal').textContent = deg.toFixed(2) + '°';
+
+      const offsetPx = (clamped / 5) * 110;
+      const bubble = document.getElementById('levelBubble');
+      bubble.style.transform = 'translateX(' + offsetPx + 'px)';
+
+      const banner = document.getElementById('levelStatusBanner');
+      const pctEl = document.getElementById('levelPercentVal');
+      if (absPct >= 1.0 && absPct <= 2.2) {
+        pctEl.className = 'text-2xl sm:text-3xl font-mono font-extrabold text-emerald-400 mt-1';
+        banner.className = 'p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs font-semibold text-emerald-300';
+        banner.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> Pendenza ottimale (1.0% - 2.0%): deflusso regolare senza svuotamento sifoni.';
+      } else if (absPct < 1.0) {
+        pctEl.className = 'text-2xl sm:text-3xl font-mono font-extrabold text-safety-amber mt-1';
+        banner.className = 'p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 text-xs font-semibold text-amber-200';
+        banner.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Pendenza insufficiente (< 1%): rischio ristagno solidi e deposito calcare nel tubo.';
+      } else {
+        pctEl.className = 'text-2xl sm:text-3xl font-mono font-extrabold text-safety-orange mt-1';
+        banner.className = 'p-3 rounded-xl bg-orange-950/40 border border-orange-500/40 text-xs font-semibold text-orange-200';
+        banner.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1.5"></i> Pendenza elevata (> 2.2%): l\'acqua corre troppo veloce lasciando indietro i solidi.';
+      }
+      recalcLevelDrop();
+    }
+
+    function updateLevelFromSlider(val) {
+      renderLevelUI(parseFloat(val) || 0);
+    }
+
+    function recalcLevelDrop() {
+      const len = parseFloat(document.getElementById('levelPipeLength').value) || 0;
+      const dropCm = Math.abs(currentLevelPercent) * len;
+      document.getElementById('levelTotalDrop').textContent = dropCm.toFixed(1) + ' cm';
+    }
+
+    function calibrateLevelZero() {
+      levelZeroOffset = rawSensorAngleDeg;
+      renderLevelUI(0);
+      document.getElementById('levelManualSlider').value = 0;
+      showToast('Livella tarata a 0.0% sulla posizione attuale!', 'info');
+    }
+
+    function enableLevelSensors() {
+      const handleOrientation = function (event) {
+        const angle = Math.abs(event.beta) > 45 ? event.gamma : event.beta;
+        if (angle !== null && !isNaN(angle)) {
+          rawSensorAngleDeg = angle;
+          const calibratedDeg = angle - levelZeroOffset;
+          const pct = Math.tan(calibratedDeg * Math.PI / 180) * 100;
+          document.getElementById('levelManualSlider').value = Math.max(-5, Math.min(5, pct)).toFixed(1);
+          renderLevelUI(pct);
+        }
+      };
+
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+          .then(function (state) {
+            if (state === 'granted') {
+              window.addEventListener('deviceorientation', handleOrientation);
+              showToast('Sensori livella attivati!', 'success');
+            } else {
+              showToast('Permesso sensori negato dal browser.', 'error');
+            }
+          })
+          .catch(function () {
+            showToast('Sensori non disponibili su questo dispositivo.', 'info');
+          });
+      } else if ('ondeviceorientation' in window) {
+        window.addEventListener('deviceorientation', handleOrientation);
+        showToast('Lettura inclinometro attiva (appoggia il telefono sul tubo).', 'success');
+      } else {
+        showToast('Giroscopio non rilevato: usa lo slider manuale.', 'info');
+      }
+    }
+
+    /* 5C. PREVENTIVATORE RAPIDO & LISTINO RICAMBI */
+    function loadCatalog() {
+      try {
+        const raw = localStorage.getItem(CATALOG_STORAGE_KEY);
+        spareCatalog = raw ? JSON.parse(raw) : [
+          { id: 'cat-1', name: 'Uscita tecnica e diagnosi', price: 45 },
+          { id: 'cat-2', name: 'Manodopera specializzata (ora)', price: 40 },
+          { id: 'cat-3', name: 'Vaso espansione caldaia 8-10L', price: 65 },
+          { id: 'cat-4', name: 'Valvola sicurezza 3 bar 1/2"', price: 18 },
+          { id: 'cat-5', name: 'Valvola jolly sfiato automatico 3/8"', price: 14 },
+          { id: 'cat-6', name: 'Cartuccia valvola 3 vie caldaia', price: 85 },
+          { id: 'cat-7', name: 'Defangatore magnetico 3/4" sottocaldaia', price: 95 },
+          { id: 'cat-8', name: 'Circolatore elettronico alta efficienza', price: 165 },
+          { id: 'cat-9', name: 'Lavaggio chimico scambiatore + inibitore', price: 140 }
+        ];
+      } catch (e) {
+        spareCatalog = [];
+      }
+      renderCatalog();
+    }
+
+    function saveCatalog() {
+      try {
+        localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(spareCatalog));
+      } catch (e) {}
+    }
+
+    function addCatalogItem() {
+      const name = document.getElementById('newCatalogName').value.trim();
+      const price = parseFloat(document.getElementById('newCatalogPrice').value);
+      if (!name || isNaN(price) || price < 0) {
+        showToast('Inserisci descrizione e prezzo valido.', 'error');
+        return;
+      }
+      spareCatalog.unshift({ id: 'cat-' + Date.now(), name: name, price: price });
+      saveCatalog();
+      document.getElementById('newCatalogName').value = '';
+      document.getElementById('newCatalogPrice').value = '';
+      renderCatalog();
+      showToast('Voce salvata nel tuo listino!', 'success');
+    }
+
+    function deleteCatalogItem(id) {
+      spareCatalog = spareCatalog.filter(function (c) { return c.id !== id; });
+      saveCatalog();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById('catalogListContainer');
+      container.innerHTML = spareCatalog.map(function (item) {
+        return '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="text-xs font-semibold text-white truncate">' + item.name + '</div>' +
+            '<div class="text-xs font-mono text-cyan-400 font-bold">€ ' + item.price.toFixed(2) + '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5">' +
+            '<button onclick="addCatalogToQuote(\'' + item.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 border border-cyan-500/40 font-bold text-xs">' +
+              '+ Inserisci' +
+            '</button>' +
+            '<button onclick="deleteCatalogItem(\'' + item.id + '\')" class="p-1.5 rounded-lg text-slate-500 hover:text-red-400">' +
+              '<i class="fa-solid fa-xmark text-xs"></i>' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function addCatalogToQuote(catId) {
+      const found = spareCatalog.find(function (c) { return c.id === catId; });
+      if (!found) return;
+      const existing = quoteItems.find(function (q) { return q.desc === found.name && q.price === found.price; });
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        quoteItems.push({ desc: found.name, qty: 1, price: found.price });
+      }
+      renderQuoteTable();
+      showToast('Aggiunto: ' + found.name, 'info');
+    }
+
+    function addQuoteCustomRow() {
+      quoteItems.push({ desc: 'Nuova voce lavorazione / materiale', qty: 1, price: 25 });
+      renderQuoteTable();
+    }
+
+    function updateQuoteItem(idx, field, value) {
+      if (!quoteItems[idx]) return;
+      if (field === 'desc') quoteItems[idx].desc = value;
+      if (field === 'qty') quoteItems[idx].qty = Math.max(0.1, parseFloat(value) || 0);
+      if (field === 'price') quoteItems[idx].price = Math.max(0, parseFloat(value) || 0);
+      recalcQuoteTotals();
+    }
+
+    function removeQuoteItem(idx) {
+      quoteItems.splice(idx, 1);
+      renderQuoteTable();
+    }
+
+    function clearQuoteItems() {
+      quoteItems = [];
+      renderQuoteTable();
+    }
+
+    function renderQuoteTable() {
+      document.getElementById('quoteDateLabel').textContent = new Date().toLocaleDateString('it-IT');
+      const container = document.getElementById('quoteItemsContainer');
+
+      if (quoteItems.length === 0) {
+        container.innerHTML = '<div class="p-4 rounded-xl bg-slate-950 border border-dashed border-slate-800 text-center text-xs text-slate-500">Seleziona un ricambio dal listino a sinistra o clicca "+ Riga Libera".</div>';
+      } else {
+        container.innerHTML = quoteItems.map(function (item, idx) {
+          const safeDesc = item.desc.replace(/"/g, '&quot;');
+          return '<div class="grid grid-cols-12 gap-2 items-center bg-slate-950 p-2.5 rounded-xl border border-slate-800">' +
+            '<input type="text" value="' + safeDesc + '" oninput="updateQuoteItem(' + idx + ', \'desc\', this.value)" class="col-span-6 px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:border-cyan-400 focus:outline-none" />' +
+            '<input type="number" value="' + item.qty + '" step="0.5" min="0.1" oninput="updateQuoteItem(' + idx + ', \'qty\', this.value)" class="col-span-2 px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg font-mono text-xs text-white text-center focus:border-cyan-400 focus:outline-none" />' +
+            '<input type="number" value="' + item.price + '" step="1" min="0" oninput="updateQuoteItem(' + idx + ', \'price\', this.value)" class="col-span-3 px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg font-mono text-xs text-cyan-400 font-bold text-right focus:border-cyan-400 focus:outline-none" />' +
+            '<button onclick="removeQuoteItem(' + idx + ')" class="col-span-1 text-slate-500 hover:text-red-400 text-center"><i class="fa-solid fa-trash-can text-xs"></i></button>' +
+          '</div>';
+        }).join('');
+      }
+      recalcQuoteTotals();
+    }
+
+    function recalcQuoteTotals() {
+      const vatRate = parseFloat(document.getElementById('quoteVatRate').value) || 0;
+      const subtotal = quoteItems.reduce(function (sum, i) { return sum + (i.qty * i.price); }, 0);
+      const vatAmount = subtotal * (vatRate / 100);
+      const grandTotal = subtotal + vatAmount;
+
+      document.getElementById('quoteSubtotal').textContent = '€ ' + subtotal.toFixed(2).replace('.', ',');
+      document.getElementById('quoteVatLabel').textContent = 'IVA (' + vatRate + '%):';
+      document.getElementById('quoteVatAmount').textContent = '€ ' + vatAmount.toFixed(2).replace('.', ',');
+      document.getElementById('quoteGrandTotal').textContent = '€ ' + grandTotal.toFixed(2).replace('.', ',');
+    }
+
+    function copyQuoteWhatsApp() {
+      const client = document.getElementById('quoteClientName').value.trim() || 'Gentile Cliente';
+      const vatRate = parseFloat(document.getElementById('quoteVatRate').value) || 0;
+      const subtotal = quoteItems.reduce(function (sum, i) { return sum + (i.qty * i.price); }, 0);
+      const vatAmount = subtotal * (vatRate / 100);
+      const grandTotal = subtotal + vatAmount;
+
+      const lines = quoteItems.map(function (i) {
+        return '• ' + i.desc + ' (x' + i.qty + '): € ' + (i.qty * i.price).toFixed(2);
+      }).join('\n');
+
+      const text = '*PREVENTIVO INTERVENTO IDRAULICO*\n' +
+        '📅 Data: ' + new Date().toLocaleDateString('it-IT') + '\n' +
+        '👤 Cliente: ' + client + '\n\n' +
+        '*Dettaglio Voci:*\n' + (lines || '• Nessuna voce') + '\n\n' +
+        'Imponibile: € ' + subtotal.toFixed(2) + '\n' +
+        'IVA (' + vatRate + '%): € ' + vatAmount.toFixed(2) + '\n' +
+        '*TOTALE: € ' + grandTotal.toFixed(2) + '*';
+
+      copyTextToClipboard(text);
+      showToast('Preventivo copiato! Pronto da incollare su WhatsApp.', 'success');
+    }
+
+    /* 6. SCHEMI SVG */
+    function switchSchemaTab(schemaKey) {
+      document.querySelectorAll('.schema-tab-btn').forEach(function (btn) {
+        if (btn.dataset.schematab === schemaKey) {
+          btn.className = 'schema-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-cyan-500 text-slate-950 transition';
+        } else {
+          btn.className = 'schema-tab-btn px-4 py-3 rounded-xl font-bold text-sm whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-700 transition';
+        }
+      });
+
+      const container = document.getElementById('schemaDiagramContainer');
+      if (schemaKey === 'centrale') {
+        container.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<h2 class="font-bold text-white text-lg">Schema Centrale Termica con Separatore Idraulico &amp; Defangatore</h2>' +
+            '<span class="text-xs font-mono text-cyan-400">Mandata (Rosso) / Ritorno (Blu)</span>' +
+          '</div>' +
+          '<div class="bg-slate-950 rounded-xl p-3 border border-slate-800 overflow-x-auto">' +
+            '<svg viewBox="0 0 760 290" class="w-full min-w-[600px] h-auto">' +
+              '<rect x="20" y="40" width="130" height="190" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>' +
+              '<text x="85" y="75" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">CALDAIA / PdC</text>' +
+              '<circle cx="85" cy="135" r="24" fill="#0f172a" stroke="#f97316" stroke-width="2"/>' +
+              '<path d="M85 120 Q95 135 85 148 Q75 135 85 120 Z" fill="#f97316"/>' +
+              '<text x="85" y="185" fill="#94a3b8" font-size="11" text-anchor="middle">Circuito Primario</text>' +
+              '<line x1="150" y1="80" x2="360" y2="80" stroke="#ef4444" stroke-width="5"/>' +
+              '<text x="255" y="68" fill="#fca5a5" font-size="11" font-family="monospace" text-anchor="middle">MANDATA PRIMARIA</text>' +
+              '<line x1="150" y1="195" x2="360" y2="195" stroke="#3b82f6" stroke-width="5"/>' +
+              '<text x="255" y="218" fill="#93c5fd" font-size="11" font-family="monospace" text-anchor="middle">RITORNO PRIMARIO</text>' +
+              '<rect x="230" y="177" width="44" height="36" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>' +
+              '<text x="252" y="168" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">Defangatore</text>' +
+              '<line x1="315" y1="195" x2="315" y2="245" stroke="#3b82f6" stroke-width="3"/>' +
+              '<circle cx="315" cy="258" r="16" fill="#ef4444" fill-opacity="0.25" stroke="#ef4444" stroke-width="2"/>' +
+              '<text x="315" y="284" fill="#fca5a5" font-size="10" text-anchor="middle">Vaso Espansione</text>' +
+              '<rect x="360" y="55" width="46" height="165" rx="23" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>' +
+              '<text x="383" y="42" fill="#22d3ee" font-size="11" font-weight="bold" text-anchor="middle">SEPARATORE</text>' +
+              '<polygon points="376,55 390,55 383,46" fill="#fbbf24"/>' +
+              '<line x1="406" y1="80" x2="600" y2="80" stroke="#ef4444" stroke-width="5"/>' +
+              '<line x1="406" y1="195" x2="600" y2="195" stroke="#3b82f6" stroke-width="5"/>' +
+              '<circle cx="485" cy="80" r="18" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>' +
+              '<polygon points="479,72 497,80 479,88" fill="#22d3ee"/>' +
+              '<text x="485" y="54" fill="#cbd5e1" font-size="10" text-anchor="middle">Pompa Rilancio</text>' +
+              '<rect x="600" y="55" width="135" height="165" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="2"/>' +
+              '<text x="667" y="130" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">COLLETTORI</text>' +
+              '<text x="667" y="150" fill="#94a3b8" font-size="11" text-anchor="middle">Radiatori / Pavimento</text>' +
+            '</svg>' +
+          '</div>' +
+          '<p class="text-xs text-slate-400"><strong>Regola d\'oro:</strong> Installare il defangatore magnetico sempre sul ritorno prima della caldaia e collegare il vaso d\'espansione sul lato aspirazione pompa (ritorno).</p>';
+      } else if (schemaKey === 'autoclave') {
+        container.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<h2 class="font-bold text-white text-lg">Schema Sollevamento Idrico con Serbatoio &amp; Autoclave</h2>' +
+            '<span class="text-xs font-mono text-cyan-400">Aspirazione → Pompa → Vaso → Utenze</span>' +
+          '</div>' +
+          '<div class="bg-slate-950 rounded-xl p-3 border border-slate-800 overflow-x-auto">' +
+            '<svg viewBox="0 0 760 270" class="w-full min-w-[600px] h-auto">' +
+              '<rect x="25" y="55" width="140" height="175" rx="10" fill="#0c4a6e" fill-opacity="0.4" stroke="#38bdf8" stroke-width="2.5"/>' +
+              '<rect x="28" y="110" width="134" height="117" rx="6" fill="#0284c7" fill-opacity="0.35"/>' +
+              '<text x="95" y="42" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">SERBATOIO ACCUMULO</text>' +
+              '<text x="95" y="165" fill="#e0f2fe" font-size="11" text-anchor="middle">Galleggiante + Troppopieno</text>' +
+              '<line x1="165" y1="195" x2="340" y2="195" stroke="#22d3ee" stroke-width="5"/>' +
+              '<rect x="215" y="180" width="38" height="30" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>' +
+              '<text x="234" y="170" fill="#fbbf24" font-size="10" text-anchor="middle">Valv. Ritegno</text>' +
+              '<circle cx="370" cy="195" r="28" fill="#1e293b" stroke="#22d3ee" stroke-width="3"/>' +
+              '<text x="370" y="199" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">POMPA</text>' +
+              '<line x1="398" y1="195" x2="690" y2="195" stroke="#22d3ee" stroke-width="5"/>' +
+              '<line x1="470" y1="195" x2="470" y2="125" stroke="#22d3ee" stroke-width="4"/>' +
+              '<rect x="442" y="55" width="56" height="75" rx="26" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>' +
+              '<text x="470" y="43" fill="#93c5fd" font-size="11" font-weight="bold" text-anchor="middle">Vaso Membrana</text>' +
+              '<rect x="545" y="145" width="75" height="36" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>' +
+              '<text x="582" y="167" fill="#6ee7b7" font-size="10" font-weight="bold" text-anchor="middle">Pressostato</text>' +
+              '<line x1="582" y1="181" x2="582" y2="195" stroke="#10b981" stroke-width="3"/>' +
+              '<text x="695" y="182" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="end">RETE UTENZE →</text>' +
+            '</svg>' +
+          '</div>' +
+          '<p class="text-xs text-slate-400"><strong>Regola d\'oro:</strong> Precaricare il vaso autoclave a 0.2 bar meno della pressione di avvio pompa; prevedere sempre bocchettoni smontabili su aspirazione e mandata.</p>';
+      } else {
+        container.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<h2 class="font-bold text-white text-lg">Schema Colonna di Scarico con Ventilazione Primaria (UNI EN 12056)</h2>' +
+            '<span class="text-xs font-mono text-cyan-400">Pendenza Diramazioni: 1% – 2%</span>' +
+          '</div>' +
+          '<div class="bg-slate-950 rounded-xl p-3 border border-slate-800 overflow-x-auto">' +
+            '<svg viewBox="0 0 760 280" class="w-full min-w-[600px] h-auto">' +
+              '<rect x="355" y="30" width="26" height="220" fill="#334155" stroke="#94a3b8" stroke-width="2"/>' +
+              '<path d="M348 30 L368 12 L388 30" fill="none" stroke="#22d3ee" stroke-width="3"/>' +
+              '<text x="400" y="26" fill="#22d3ee" font-size="11" font-weight="bold">Esalatore a Tetto (Ventilazione Primaria)</text>' +
+              '<line x1="120" y1="105" x2="355" y2="115" stroke="#64748b" stroke-width="10"/>' +
+              '<text x="225" y="92" fill="#cbd5e1" font-size="11" text-anchor="middle">Diramazione Ø40/50 (Pendenza 1.5%)</text>' +
+              '<rect x="75" y="75" width="55" height="35" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>' +
+              '<text x="102" y="96" fill="#f8fafc" font-size="10" text-anchor="middle">Lavabo</text>' +
+              '<line x1="381" y1="165" x2="585" y2="155" stroke="#64748b" stroke-width="14"/>' +
+              '<rect x="575" y="115" width="75" height="45" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>' +
+              '<text x="612" y="142" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">WC Ø110</text>' +
+              '<path d="M355 245 Q355 268 385 268 L520 268" fill="none" stroke="#94a3b8" stroke-width="14"/>' +
+              '<text x="460" y="252" fill="#fbbf24" font-size="10" font-weight="bold">2 Curve a 45° al piede colonna</text>' +
+            '</svg>' +
+          '</div>' +
+          '<p class="text-xs text-slate-400"><strong>Regola d\'oro:</strong> Al piede della colonna verticale usare sempre due curve a 45° (mai una curva secca a 90°) per evitare sovrappressioni nei sifoni del piano terra.</p>';
+      }
+    }
+
+    /* 7. REGISTRO INTERVENTI & COLLAUDI */
+    function switchRegTab(tab) {
+      const btnN = document.getElementById('btnRegNuovo');
+      const btnC = document.getElementById('btnRegCollaudo');
+      if (tab === 'nuovo') {
+        document.getElementById('reg-nuovo').classList.remove('hidden');
+        document.getElementById('reg-collaudo').classList.add('hidden');
+        btnN.className = 'px-4 py-2.5 rounded-xl font-bold text-sm bg-cyan-500 text-slate-950 transition';
+        btnC.className = 'px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-900 text-slate-300 border border-slate-700 transition';
+      } else {
+        document.getElementById('reg-nuovo').classList.add('hidden');
+        document.getElementById('reg-collaudo').classList.remove('hidden');
+        btnC.className = 'px-4 py-2.5 rounded-xl font-bold text-sm bg-cyan-500 text-slate-950 transition';
+        btnN.className = 'px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-900 text-slate-300 border border-slate-700 transition';
+        renderCollaudoChecklist();
+      }
+    }
+
+    function addMaterialRow(descVal, qtyVal) {
+      const desc = descVal || '';
+      const qty = qtyVal || '1 pz';
+      const container = document.getElementById('materialsListContainer');
+      const row = document.createElement('div');
+      row.className = 'material-row flex items-center gap-2';
+      row.innerHTML =
+        '<input type="text" placeholder="Descrizione ricambio / raccordo..." value="' + desc.replace(/"/g, '&quot;') + '" class="mat-desc flex-1 px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs sm:text-sm focus:border-cyan-400 focus:outline-none" />' +
+        '<input type="text" placeholder="Q.tà" value="' + qty.replace(/"/g, '&quot;') + '" class="mat-qty w-24 px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl font-mono text-white text-xs sm:text-sm text-center focus:border-cyan-400 focus:outline-none" />' +
+        '<button type="button" onclick="this.parentElement.remove()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition" title="Rimuovi riga">' +
+          '<i class="fa-solid fa-trash-can text-xs"></i>' +
+        '</button>';
+      container.appendChild(row);
+    }
+
+    function loadInterventions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        interventions = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        interventions = [];
+      }
+      updateBadges();
+      renderInterventionsList();
+    }
+
+    function persistInterventions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(interventions));
+      } catch (e) {
+        showToast('Impossibile salvare nello storage locale del browser.', 'error');
+      }
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const count = interventions.length;
+      document.getElementById('sidebarBadgeCount').textContent = count;
+      document.getElementById('mobBadgeCount').textContent = count;
+    }
+
+    function saveIntervention(event) {
+      event.preventDefault();
+      const editId = document.getElementById('editInterventionId').value;
+      const cliente = document.getElementById('intCliente').value.trim();
+      const tipo = document.getElementById('intTipo').value;
+      const guasto = document.getElementById('intGuasto').value.trim();
+      const lavoro = document.getElementById('intLavoro').value.trim();
+      const ore = document.getElementById('intOre').value || '1';
+      const scadenzaAnni = parseInt(document.getElementById('intScadenzaAnni').value, 10) || 0;
+      const note = document.getElementById('intNote').value.trim();
+
+      let nextDueDate = '';
+      if (scadenzaAnni > 0) {
+        const d = new Date();
+        d.setFullYear(d.getFullYear() + scadenzaAnni);
+        nextDueDate = d.toISOString().slice(0, 10);
+      }
+
+      const materiali = [];
+      document.querySelectorAll('.material-row').forEach(function (row) {
+        const d = row.querySelector('.mat-desc').value.trim();
+        const q = row.querySelector('.mat-qty').value.trim();
+        if (d) materiali.push({ desc: d, qty: q || '1' });
+      });
+
+      if (editId) {
+        const index = interventions.findIndex(function (i) { return i.id === editId; });
+        if (index !== -1) {
+          interventions[index] = Object.assign({}, interventions[index], {
+            cliente: cliente,
+            tipo: tipo,
+            guasto: guasto,
+            lavoro: lavoro,
+            materiali: materiali,
+            ore: ore,
+            note: note,
+            nextDueDate: nextDueDate,
+            updatedAt: new Date().toLocaleString('it-IT')
+          });
+          showToast('Intervento aggiornato con successo!', 'success');
+        }
+      } else {
+        const newItem = {
+          id: 'INT-' + Date.now(),
+          date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          cliente: cliente,
+          tipo: tipo,
+          guasto: guasto,
+          lavoro: lavoro,
+          materiali: materiali,
+          ore: ore,
+          note: note,
+          nextDueDate: nextDueDate
+        };
+        interventions.unshift(newItem);
+        showToast('Rapportino salvato in memoria locale!', 'success');
+      }
+
+      persistInterventions();
+      resetInterventionForm();
+      renderInterventionsList();
+    }
+
+    function editIntervention(id) {
+      const item = interventions.find(function (i) { return i.id === id; });
+      if (!item) return;
+
+      switchRegTab('nuovo');
+      document.getElementById('editInterventionId').value = item.id;
+      document.getElementById('formRegistroTitle').textContent = 'Modifica Rapportino (' + item.cliente + ')';
+      document.getElementById('intCliente').value = item.cliente;
+      document.getElementById('intTipo').value = item.tipo;
+      document.getElementById('intGuasto').value = item.guasto;
+      document.getElementById('intLavoro').value = item.lavoro;
+      document.getElementById('intOre').value = item.ore;
+      document.getElementById('intScadenzaAnni').value = '0';
+      document.getElementById('intNote').value = item.note || '';
+
+      const container = document.getElementById('materialsListContainer');
+      container.innerHTML = '';
+      if (item.materiali && item.materiali.length > 0) {
+        item.materiali.forEach(function (m) { addMaterialRow(m.desc, m.qty); });
+      } else {
+        addMaterialRow();
+      }
+
+      document.getElementById('reg-nuovo').scrollIntoView({ behavior: 'smooth' });
+      showToast('Modalità modifica attiva.', 'info');
+    }
+
+    function deleteIntervention(id) {
+      interventions = interventions.filter(function (i) { return i.id !== id; });
+      persistInterventions();
+      renderInterventionsList();
+      showToast('Intervento eliminato dal registro.', 'info');
+    }
+
+    function resetInterventionForm() {
+      document.getElementById('interventionForm').reset();
+      document.getElementById('editInterventionId').value = '';
+      document.getElementById('formRegistroTitle').textContent = 'Compila Rapportino Intervento';
+      document.getElementById('materialsListContainer').innerHTML = '';
+      addMaterialRow();
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {}
+      document.body.removeChild(textarea);
+    }
+
+    function copyInterventionSummary(id) {
+      const item = interventions.find(function (i) { return i.id === id; });
+      if (!item) return;
+
+      const matStr = item.materiali.length
+        ? item.materiali.map(function (m) { return '- ' + m.desc + ' (' + m.qty + ')'; }).join('\n')
+        : '- Nessun ricambio sostituito';
+
+      const text = 'RAPPORTINO INTERVENTO IDRAULICO\n' +
+        'Data: ' + item.date + '\n' +
+        'Cliente: ' + item.cliente + '\n' +
+        'Impianto: ' + item.tipo + '\n' +
+        'Anomalia: ' + item.guasto + '\n' +
+        'Lavoro Eseguito: ' + item.lavoro + '\n' +
+        'Materiali:\n' + matStr + '\n' +
+        'Manodopera: ' + item.ore + ' ore' +
+        (item.nextDueDate ? '\nProssimo controllo fumi: ' + new Date(item.nextDueDate).toLocaleDateString('it-IT') : '') +
+        (item.note ? '\nNote: ' + item.note : '');
+
+      copyTextToClipboard(text);
+      showToast('Rapportino copiato! Pronto da incollare su WhatsApp/SMS.', 'success');
+    }
+
+    function renderInterventionsList() {
+      const query = (document.getElementById('filterHistoryInput').value || '').toLowerCase().trim();
+      const container = document.getElementById('interventionsHistoryGrid');
+
+      const filtered = interventions.filter(function (item) {
+        if (!query) return true;
+        const mats = (item.materiali || []).map(function (m) { return m.desc; }).join(' ');
+        const blob = (item.cliente + ' ' + item.tipo + ' ' + item.guasto + ' ' + item.lavoro + ' ' + mats).toLowerCase();
+        return blob.indexOf(query) !== -1;
+      });
+
+      const withDue = interventions.filter(function (i) { return Boolean(i.nextDueDate); });
+      const remBanner = document.getElementById('maintenanceRemindersBanner');
+      if (withDue.length > 0) {
+        remBanner.classList.remove('hidden');
+        document.getElementById('dueCountBadge').textContent = withDue.length + ' programmate';
+        document.getElementById('maintenanceRemindersList').innerHTML = withDue.map(function (i) {
+          return '<div class="p-2.5 rounded-xl bg-slate-950/90 border border-amber-500/30 flex items-center justify-between gap-2">' +
+            '<span class="font-semibold text-white truncate">' + i.cliente + '</span>' +
+            '<span class="font-mono text-safety-amber shrink-0">Scad: ' + new Date(i.nextDueDate).toLocaleDateString('it-IT') + '</span>' +
+          '</div>';
+        }).join('');
+      } else {
+        remBanner.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="p-8 rounded-2xl bg-slate-900/60 border border-dashed border-slate-700 text-center">' +
+          '<i class="fa-solid fa-clipboard-list text-3xl text-slate-600 mb-2"></i>' +
+          '<p class="text-slate-400 text-sm font-medium">Nessun intervento salvato in archivio.</p>' +
+          '<p class="text-slate-500 text-xs mt-1">Compila il modulo qui sopra per registrare il tuo primo lavoro in cantiere.</p>' +
+        '</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(function (item) {
+        const matsHtml = (item.materiali || []).map(function (m) {
+          return '<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 font-mono">' + m.desc + ' <strong class="text-cyan-400">(' + m.qty + ')</strong></span>';
+        }).join('');
+
+        const dueBadge = item.nextDueDate
+          ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-safety-amber border border-amber-500/30 text-[11px] font-mono"><i class="fa-solid fa-bell mr-1"></i>Bollino: ' + new Date(item.nextDueDate).toLocaleDateString('it-IT') + '</span>'
+          : '';
+
+        return '<div class="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 space-y-3.5 transition">' +
+          '<div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800 pb-3">' +
+            '<div>' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<span class="px-2.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 text-xs font-semibold">' + item.tipo + '</span>' +
+                '<span class="text-xs font-mono text-slate-400">' + item.date + '</span>' +
+                dueBadge +
+              '</div>' +
+              '<h3 class="text-base sm:text-lg font-bold text-white mt-1.5">' + item.cliente + '</h3>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<button onclick="copyInterventionSummary(\'' + item.id + '\')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 text-xs font-bold flex items-center gap-1.5" title="Copia testo per cliente">' +
+                '<i class="fa-solid fa-copy"></i> Copia' +
+              '</button>' +
+              '<button onclick="editIntervention(\'' + item.id + '\')" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs" title="Modifica">' +
+                '<i class="fa-solid fa-pen"></i>' +
+              '</button>' +
+              '<button onclick="deleteIntervention(\'' + item.id + '\')" class="p-2 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 text-xs" title="Elimina">' +
+                '<i class="fa-solid fa-trash"></i>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">' +
+            '<div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">' +
+              '<span class="text-[11px] font-mono uppercase text-safety-orange font-bold block mb-0.5">Guasto Riscontrato</span>' +
+              '<p class="text-slate-200">' + item.guasto + '</p>' +
+            '</div>' +
+            '<div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">' +
+              '<span class="text-[11px] font-mono uppercase text-emerald-400 font-bold block mb-0.5">Soluzione Eseguita</span>' +
+              '<p class="text-slate-200">' + item.lavoro + '</p>' +
+            '</div>' +
+          '</div>' +
+          (matsHtml ? '<div class="flex flex-wrap gap-1.5 pt-1">' + matsHtml + '</div>' : '') +
+          '<div class="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-1">' +
+            '<span><i class="fa-regular fa-clock text-cyan-400 mr-1"></i> Manodopera: <strong class="font-mono text-white">' + item.ore + ' ore</strong></span>' +
+            (item.note ? '<span class="italic text-slate-400">Note: ' + item.note + '</span>' : '') +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function exportInterventionsJSON() {
+      if (interventions.length === 0) {
+        showToast('Nessun intervento da esportare.', 'info');
+        return;
+      }
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(interventions, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute('href', dataStr);
+      dlAnchor.setAttribute('download', 'idrotech_interventi_' + new Date().toISOString().slice(0, 10) + '.json');
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast('File JSON degli interventi scaricato!', 'success');
+    }
+
+    function renderCollaudoChecklist() {
+      const container = document.getElementById('collaudoChecklistItems');
+      container.innerHTML = COLLAUDO_ITEMS.map(function (item, i) {
+        return '<label class="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 cursor-pointer transition select-none">' +
+          '<input type="checkbox" class="collaudo-cb mt-1 w-5 h-5 rounded accent-emerald-500 cursor-pointer shrink-0" />' +
+          '<span class="text-xs sm:text-sm text-slate-200"><strong class="font-mono text-emerald-400 mr-1.5">0' + (i + 1) + '.</strong> ' + item.text + '</span>' +
+        '</label>';
+      }).join('');
+    }
+
+    function resetCollaudoChecklist() {
+      document.querySelectorAll('.collaudo-cb').forEach(function (cb) { cb.checked = false; });
+      showToast('Checklist collaudo azzerata.', 'info');
+    }
+
+    /* 8. INIZIALIZZAZIONE */
+    function initIdroTechApp() {
+      try {
+        selectCategory('caldaia');
+        filterBoilerErrors();
+        calcGasPipe();
+        calcVaso();
+        renderUtenzeControls();
+        calcWaterVolumes();
+        calcTermico();
+        renderLevelUI(1.5);
+        loadCatalog();
+        renderQuoteTable();
+        switchSchemaTab('centrale');
+        addMaterialRow();
+        loadInterventions();
+      } catch (err) {
+        console.error('Errore inizializzazione IdroTech Pro:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initIdroTechApp);
+    } else {
+      initIdroTechApp();
+    }
+  </script>
+</body>
+</html>
