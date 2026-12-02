@@ -1,1 +1,1 @@
-# IdroTech
+# IdroTech Pro
