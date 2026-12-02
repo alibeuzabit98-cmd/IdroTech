@@ -1,0 +1,26 @@
+{
+  "name": "IdroTech Pro — Assistente Tecnico Idraulico",
+  "short_name": "IdroTech Pro",
+  "description": "App tecnica da cantiere per idraulici e termotecnici: diagnosi guasti, codici errore caldaie, calcoli UNI 7129, livella e preventivi.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "categories": ["utilities", "productivity", "business"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f172a'/%3E%3Crect x='14' y='14' width='164' height='164' rx='30' fill='none' stroke='%2322d3ee' stroke-width='5'/%3E%3Cpath d='M96 42 C96 42 60 85 60 112 C60 132 76 148 96 148 C116 148 132 132 132 112 C132 85 96 42 96 42 Z' fill='%2322d3ee'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Crect x='36' y='36' width='440' height='440' rx='80' fill='none' stroke='%2322d3ee' stroke-width='12'/%3E%3Cpath d='M256 112 C256 112 160 226 160 298 C160 351 203 394 256 394 C309 394 352 351 352 298 C352 226 256 112 256 112 Z' fill='%2322d3ee'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
